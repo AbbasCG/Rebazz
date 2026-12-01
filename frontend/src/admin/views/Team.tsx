@@ -99,11 +99,13 @@ export default function Team() {
         )}
       </div>
 
-      <div className="card" style={{ padding: 16, marginTop: 20, fontSize: 14 }}>
-        <b>Rollen</b>
-        <ul style={{ margin: '8px 0 0', paddingInlineStart: 18, display: 'grid', gap: 4 }}>
-          {(Object.keys(ROLE_INFO) as StaffMe['role'][]).map(r => <li key={r}><b>{ROLE_LABEL[r]}</b>: {ROLE_INFO[r]}</li>)}
-        </ul>
+      <div className="card" style={{ marginTop: 20 }}>
+        <div className="card-head"><div><h3>Rollen</h3><p>Wat elke rol in het beheer mag</p></div></div>
+        <div className="card-body">
+          <ul style={{ margin: 0, paddingInlineStart: 18, display: 'grid', gap: 6, fontSize: 14 }}>
+            {(Object.keys(ROLE_INFO) as StaffMe['role'][]).map(r => <li key={r}><b>{ROLE_LABEL[r]}</b>: {ROLE_INFO[r]}</li>)}
+          </ul>
+        </div>
       </div>
 
       <Modal title={form?.id ? 'Medewerker wijzigen' : 'Medewerker toevoegen'} open={!!form} onClose={() => setForm(null)}>
