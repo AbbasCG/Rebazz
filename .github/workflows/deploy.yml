@@ -1,0 +1,86 @@
+name: Deploy
+
+# Rolt main automatisch uit op de productieserver NADAT de CI-workflow op main is geslaagd (dus na het mergen van een PR).
+# Alleen main: de GitHub-omgeving "production" staat uitrol uitsluitend vanaf main toe, en de secrets zitten alleen in die omgeving
+# (pull requests, ook van forks, kunnen ze niet gebruiken). Handmatig opnieuw uitrollen kan via "Run workflow" op main.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Bij workflow_run alleen na een geslaagde CI van een push naar main.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://rebazz.com
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, mbstring, zip, bcmath
+          coverage: none
+      - name: PHP-pakketten (alleen productie)
+        working-directory: backend
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Webwinkel-app bouwen (naar backend/public/app)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pakket maken (zonder .env, storage en tests)
+        run: tar czf release.tgz --exclude='backend/.env' --exclude='backend/.env.*' --exclude='backend/storage' --exclude='backend/tests' backend && ls -lh release.tgz
+
+      - name: Uitrollen op de server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          # De sleutel is op de server vastgezet op één script (geforceerd commando): het argument is alleen de commit-sha.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            "root@${DEPLOY_HOST}" "${SHA}" < release.tgz
+
+      - name: Controle van buitenaf
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' https://rebazz.com/up || echo 000)
+            [ "$code" = 200 ] && break
+            sleep 5
+          done
+          echo "https://rebazz.com/up -> $code"
+          [ "$code" = 200 ]
+          curl -fsS -m 20 https://rebazz.com/api/catalog > /dev/null
+
+      - name: Sleutel opruimen
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts release.tgz
