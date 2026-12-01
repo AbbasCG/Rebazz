@@ -215,7 +215,8 @@ function CartDrawer({ onClose }: { onClose: () => void }) {
             <div className="sum-row"><span>{t('subtotal')}</span><span>{money(q.subtotal)}</span></div>
             <div className="sum-row"><span>{t('shipping')} ({countryName(country)})</span><span>{q.shipping ? money(q.shipping) : t('free')}</span></div>
             <div className="sum-row total"><span>{t('total')}</span><span>{money(q.total)}</span></div>
-            <MButton className="btn btn-accent btn-lg btn-block" onClick={() => { onClose(); navigate('/checkout'); }}><Icon name="lock" size={16} />{t('checkout_btn')}</MButton>
+            {catalog.payments === false && <div className="notice" role="status"><Icon name="info" size={16} /><span>{t('co_nopay')}</span></div>}
+            <MButton className="btn btn-accent btn-lg btn-block" disabled={catalog.payments === false} onClick={() => { onClose(); navigate('/checkout'); }}><Icon name="lock" size={16} />{t('checkout_btn')}</MButton>
             <p className="hint" style={{ textAlign: 'center' }}>{t('cart_note')}</p>
           </>
         )}

@@ -90,6 +90,8 @@ export interface Product {
 }
 
 export interface Catalog {
+  /** false = betalen is nog niet ingesteld (Stripe): bestellen kan dan nog niet. Ontbreekt in de ingebouwde reservecatalogus. */
+  payments?: boolean;
   brand: Brand;
   currency: string;
   zones: Zone[];

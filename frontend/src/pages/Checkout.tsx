@@ -65,8 +65,10 @@ export default function Checkout() {
   const collator = new Intl.Collator(locale);
   const codes = catalog.zones.flatMap(z => z.countries).map(c => [c, countryName(c)] as const).sort((a, b) => collator.compare(a[1], b[1]));
 
+  const noPay = catalog.payments === false;
   const pay = async () => {
     setError('');
+    if (noPay) return;
     if (!terms) { setTermsErr(true); return; }
     setBusy(true);
     try {
@@ -118,7 +120,8 @@ export default function Checkout() {
                   {termsErr && <motion.span className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{t('co_terms_err')}</motion.span>}
                   {error && <motion.span className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{error}</motion.span>}
                 </AnimatePresence>
-                <MButton className="btn btn-accent btn-lg btn-block" type="submit" disabled={busy} style={{ height: 'auto', minHeight: 52, whiteSpace: 'normal' }}>
+                {noPay && <div className="notice" role="status"><Icon name="info" size={16} /><span>{t('co_nopay')}</span></div>}
+                <MButton className="btn btn-accent btn-lg btn-block" type="submit" disabled={busy || noPay} style={{ height: 'auto', minHeight: 52, whiteSpace: 'normal' }}>
                   <Icon name="lock" size={16} /><span>{busy ? t('co_loading') : t('co_pay_next') + ' · ' + money(q.total)}</span>
                 </MButton>
                 <p className="hint" style={{ textAlign: 'center' }}>{t('co_obligation')}</p>

@@ -32,9 +32,11 @@ class ShopController extends Controller
     private const STRIPE_LOCALES = ['nl', 'en', 'de', 'fr', 'es', 'it', 'pl'];
     private const SHIP_LABEL = ['nl' => 'Verzending', 'en' => 'Shipping', 'de' => 'Versand', 'fr' => 'Livraison', 'es' => 'Envío', 'it' => 'Spedizione', 'pl' => 'Wysyłka', 'ar' => 'الشحن'];
 
-    public function catalog(): JsonResponse
+    public function catalog(StripeGateway $stripe): JsonResponse
     {
         $payload = Cache::remember('shop.catalog', 60, fn () => [
+            // false zolang Stripe niet is ingesteld: de winkel toont dan vooraf dat bestellen nog niet kan (i.p.v. pas na het klikken).
+            'payments' => $stripe->configured(),
             'brand' => Setting::brand(),
             'currency' => config('shop.currency'),
             'zones' => config('shop.zones'),
