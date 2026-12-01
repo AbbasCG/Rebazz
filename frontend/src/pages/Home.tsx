@@ -45,6 +45,7 @@ function HomeContent() {
 
   const products = catalog.products.filter(p => p.status === 'active');
   const cats = ['Alle', ...new Set(products.map(p => p.category))];
+  const noProducts = products.length === 0; // nog niets in de winkel: toon "binnenkort" in plaats van een lege zoekopdracht
   const list2 = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter(p => (cat === 'Alle' || p.category === cat) && (!q || (pName(p) + ' ' + p.name + ' ' + category(p.category)).toLowerCase().includes(q)));
@@ -148,17 +149,24 @@ function HomeContent() {
         <div className="container">
           <div className="section-head">
             <div><h2>{t('coll_title')}</h2><p>{t('coll_lead')}</p></div>
-            <div className="chips" role="tablist">
+            {!noProducts && <div className="chips" role="tablist">
               {cats.map(c => (
                 <motion.button key={c} className={'chip' + (c === cat ? ' active' : '')} role="tab" aria-selected={c === cat} onClick={() => setCat(c)} whileTap={{ scale: 0.95 }}>
                   {c === 'Alle' ? t('cat_all') : category(c)}
                 </motion.button>
               ))}
-            </div>
+            </div>}
           </div>
           <motion.div className="grid" layout>
             <AnimatePresence mode="popLayout">
-              {list2.length === 0 && <motion.div key="empty" className="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t('no_results')}</motion.div>}
+              {noProducts && (
+                <motion.div key="soon" className="empty-state soon" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <h3>{t('coll_soon_t')}</h3>
+                  <p>{t('coll_soon_d')}</p>
+                  <a className="btn btn-primary" href="#nieuwsbrief">{t('nl_title')}</a>
+                </motion.div>
+              )}
+              {!noProducts && list2.length === 0 && <motion.div key="empty" className="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t('no_results')}</motion.div>}
               {list2.map(p => {
                 const discount = p.compare && p.compare > p.price ? Math.round((1 - p.price / p.compare) * 100) : 0;
                 return (
@@ -227,7 +235,7 @@ function HomeContent() {
         </div>
       </section>
 
-      <section className="container">
+      <section className="container" id="nieuwsbrief">
         <div className="newsletter reveal">
           <div><h2>{t('nl_title')}</h2><p>{t('nl_lead')}</p></div>
           <form onSubmit={subscribe}>

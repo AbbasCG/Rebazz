@@ -64,8 +64,8 @@ return [
     // Standaard bedrijfsgegevens; aanpasbaar in het dashboard (opgeslagen in de tabel settings).
     'brand' => [
         'name' => 'Rebazz',
-        'domain' => 'rebazz.nl',
-        'email' => 'info@rebazz.nl',
+        'domain' => 'rebazz.com',
+        'email' => 'info@rebazz.com',
         'company' => 'Rebazz',
         'kvk' => '90147146',
         'btw' => 'NL004792143B90',

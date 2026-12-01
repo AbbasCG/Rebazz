@@ -92,9 +92,9 @@ export default function Newsletter() {
         </table></div>
       </div>
 
-      <div className="card" style={{ padding: 16, fontSize: 14 }}>
-        <b>Herinnering bij verlaten winkelwagen</b>
-        <p className="muted" style={{ marginTop: 6 }}>Staat standaard aan (<code>SHOP_ABANDONED_CART=on</code>). In de Stripe-kassa verschijnt een (niet voorgevinkt) vakje voor toestemming; alleen als de klant dat aanvinkt en de kassa verloopt, ontvangt die één herinnering met een link om de bestelling af te ronden. Schakel de gebeurtenis <code>checkout.session.expired</code> in bij uw Stripe-webhook.</p>
+      <div className="card">
+        <div className="card-head"><div><h3>Herinnering bij verlaten winkelwagen</h3><p>Eén e-mail, alleen met toestemming in de Stripe-kassa</p></div></div>
+        <div className="card-body"><p className="muted" style={{ fontSize: 14 }}>Staat standaard aan (<code>SHOP_ABANDONED_CART=on</code>). In de Stripe-kassa verschijnt een (niet voorgevinkt) vakje voor toestemming; alleen als de klant dat aanvinkt en de kassa verloopt, ontvangt die één herinnering met een link om de bestelling af te ronden. Schakel de gebeurtenis <code>checkout.session.expired</code> in bij uw Stripe-webhook.</p></div>
       </div>
 
       <Modal title={edit?.id ? 'Nieuwsbrief bewerken' : 'Nieuwe nieuwsbrief'} open={!!edit} onClose={() => setEdit(null)}

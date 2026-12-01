@@ -5,7 +5,8 @@ body.admin { background: var(--dash-bg); }
 .app { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; }
 
 /* Zijbalk */
-.sidebar { background: #121419; color: #c9ccd4; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 20px 14px; overflow-y: auto; z-index: 60; }
+.sidebar { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; background: #121419; color: #c9ccd4; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 20px 14px; overflow-y: auto; z-index: 60; }
+.sidebar::-webkit-scrollbar { display: none; }
 .sidebar .logo { color: #fff; padding: 4px 10px 22px; font-family: var(--serif); font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .sidebar .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: #fff; color: #121419; display: grid; place-items: center; font-size: 17px; }
 .sidebar .logo small { font-family: var(--font); font-size: 11px; font-weight: 600; color: #8b909c; border: 1px solid #2b2f39; border-radius: 6px; padding: 2px 6px; margin-left: auto; letter-spacing: .02em; }
