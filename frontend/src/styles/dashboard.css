@@ -46,6 +46,7 @@ body.admin { background: var(--dash-bg); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .grid-main { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px; }
+.grid-main.top { align-items: start; } /* kaarten krijgen de hoogte van hun inhoud (account) */
 .stack-20 { display: grid; gap: 20px; }
 .page-intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
 .page-intro p { color: var(--muted); max-width: 680px; }

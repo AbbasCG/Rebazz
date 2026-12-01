@@ -151,7 +151,7 @@ export default function Account({ me, onMe, forced = false }: { me: StaffMe; onM
   return (
     <>
       <div className="page-intro"><p>Uw eigen account: beveilig het met tweestapsverificatie en wijzig uw wachtwoord.</p></div>
-      <div className="grid-main">
+      <div className="grid-main top">
         {twoFactor}
         <div className="stack-20">{profile}{password}</div>
       </div>
