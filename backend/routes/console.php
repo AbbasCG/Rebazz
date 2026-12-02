@@ -85,6 +85,12 @@ Schedule::command('shop:send-newsletters')->everyMinute()->withoutOverlapping();
 
 Schedule::command('shop:gdpr-retention')->dailyAt('03:30')->withoutOverlapping();
 
+/* Geverifieerde beoordelingen: uitnodiging een week na aflevering (eenmalig per bestelling). */
+Artisan::command('shop:review-requests', function (\App\Services\ReviewService $reviews) {
+    $this->info('Uitnodigingen verstuurd: '.$reviews->sendDueRequests());
+})->purpose('Nodig klanten uit om hun afgeleverde bestelling te beoordelen');
+Schedule::command('shop:review-requests')->dailyAt('10:00')->withoutOverlapping();
+
 /* Noodgeval: tweestapsverificatie van een medewerker uitzetten (telefoon kwijt en geen herstelcodes). Alleen met toegang tot de server. */
 Artisan::command('staff:reset-2fa {email}', function (\App\Services\TwoFactorService $tf, string $email) {
     $u = \App\Models\User::whereRaw('lower(email) = ?', [strtolower($email)])->first();

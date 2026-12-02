@@ -454,3 +454,38 @@ main:has(> .account-login-wrap) { display: flex; flex-direction: column; }
 .th-summary dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
 .th-account { display: grid; gap: 6px; justify-items: center; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); text-align: center; }
 .th-account span { color: var(--muted); font-size: 14px; max-width: 420px; }
+
+/* ---- Beoordelingen op de productpagina ---- */
+.reviews-block { margin-top: 56px; max-width: 860px; }
+.reviews-block h2 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin-bottom: 18px; }
+[dir="rtl"] .reviews-block h2 { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', serif; font-weight: 600; }
+.rp-summary { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: center; margin-bottom: 24px; }
+.rp-avg { display: grid; gap: 6px; justify-items: start; }
+.rp-avg strong { font-family: var(--serif); font-size: 48px; font-weight: 500; line-height: 1; }
+.rp-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rp-hist li { display: grid; grid-template-columns: 74px minmax(0, 1fr) 28px; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.rp-hist .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.rp-hist .bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+.rp-hist .n { text-align: end; }
+.rp-list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 14px; }
+.rp-list li { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 6px; }
+.rp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rp-list h3 { font-size: 16px; }
+.rp-list p { color: var(--ink-2); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.rp-by { font-size: 13px; }
+.rp-policy { margin-top: 16px; max-width: 640px; }
+@media (max-width: 620px) { .rp-summary { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Beoordeling schrijven (/beoordelen) ---- */
+.rw-card { width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 36px 32px; display: grid; gap: 16px; box-shadow: var(--shadow); }
+.rw-card h1 { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; }
+.rw-form { display: grid; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+.rw-form h2 { font-size: 18px; font-weight: 600; }
+.rw-form label { display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.rw-form label span { font-weight: 500; }
+.rw-stars { border: 0; padding: 0; margin: 0; }
+.rw-stars legend { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-bottom: 6px; }
+.rw-stars button { background: none; border: 0; padding: 4px; cursor: pointer; color: var(--line-strong); line-height: 0; }
+.rw-stars button.on { color: var(--gold); }
+.rw-stars button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+@media (max-width: 520px) { .rw-card { padding: 26px 20px; border-radius: 20px; } }

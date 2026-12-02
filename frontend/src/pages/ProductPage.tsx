@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProductRail from '../components/ProductRail';
+import ProductReviews from '../components/ProductReviews';
 import ShopChrome, { ProductDetail, useShopUI } from '../components/ShopChrome';
 import { useI18n } from '../lib/i18n';
 import { usePageMeta } from '../lib/meta';
@@ -52,6 +53,7 @@ function Inner({ id }: { id: string }) {
         <span>{pName(p)}</span>
       </nav>
       <ProductDetail p={p} onAdded={openCart} />
+      <ProductReviews productId={p.id} />
       <ProductRail title={t('rail_related')} products={related} />
       <ProductRail title={t('rail_recent')} products={recent} />
       <p style={{ marginTop: 28 }}><Link to="/collectie" className="btn btn-outline btn-sm">{t('co_to_collection')}</Link></p>

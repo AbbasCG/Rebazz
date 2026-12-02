@@ -13,6 +13,7 @@ import Automations from './views/Automations';
 import Checklist from './views/Checklist';
 import Orders from './views/Orders';
 import Newsletter from './views/Newsletter';
+import Reviews from './views/Reviews';
 import Stats from './views/Stats';
 import Privacy from './views/Privacy';
 import Returns from './views/Returns';
@@ -33,7 +34,8 @@ export const ROUTES = [
     { id: 'studio', label: 'AI-videostudio', icon: 'video', ai: true, sub: 'Advertentievideo’s voor elk platform' },
     { id: 'advertenties', label: 'Advertenties', icon: 'megaphone', sub: 'Campagnes op Meta, TikTok, Google en Pinterest' },
     { id: 'statistieken', label: 'Statistieken', icon: 'trending', sub: 'Bezoekers, funnel, producten en bronnen (alleen met toestemming)' },
-    { id: 'nieuwsbrief', label: 'Nieuwsbrief', icon: 'mail', sub: 'Mails aan bevestigde abonnees; herinnering verlaten winkelwagen' }
+    { id: 'nieuwsbrief', label: 'Nieuwsbrief', icon: 'mail', sub: 'Mails aan bevestigde abonnees; herinnering verlaten winkelwagen' },
+    { id: 'beoordelingen', label: 'Beoordelingen', icon: 'star', sub: 'Beoordelingen van echte kopers bekijken en bij misbruik verbergen' }
   ] },
   { group: 'Operatie', items: [
     { id: 'bestellingen', label: 'Bestellingen & verzending', icon: 'truck', sub: 'Verwerk, volg en controleer alle zendingen' },
@@ -54,7 +56,7 @@ const ALL = ROUTES.flatMap(g => g.items);
 
 /** Werkgebied per scherm (zie User::ROLES in de backend); 'any' = iedere medewerker. De server controleert dit ook: dit bepaalt alleen wat getoond wordt. */
 const AREA: Record<string, string> = {
-  overzicht: 'orders', onderzoek: 'products', producten: 'products', studio: 'marketing', advertenties: 'marketing', statistieken: 'marketing', nieuwsbrief: 'marketing',
+  overzicht: 'orders', onderzoek: 'products', producten: 'products', studio: 'marketing', advertenties: 'marketing', statistieken: 'marketing', nieuwsbrief: 'marketing', beoordelingen: 'marketing',
   bestellingen: 'orders', retouren: 'returns', klantenservice: 'orders', automatisering: 'settings', privacy: 'privacy', belasting: 'tax', instellingen: 'settings',
   team: 'team', account: 'any', checklist: 'any'
 };
@@ -235,6 +237,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
               <Route path="automatisering" element={<Guard id="automatisering"><Automations /></Guard>} />
               <Route path="statistieken" element={<Guard id="statistieken"><Stats /></Guard>} />
               <Route path="nieuwsbrief" element={<Guard id="nieuwsbrief"><Newsletter /></Guard>} />
+              <Route path="beoordelingen" element={<Guard id="beoordelingen"><Reviews /></Guard>} />
               <Route path="privacy" element={<Guard id="privacy"><Privacy /></Guard>} />
               <Route path="belasting" element={<Guard id="belasting"><Tax /></Guard>} />
               <Route path="instellingen" element={<Guard id="instellingen"><Settings /></Guard>} />

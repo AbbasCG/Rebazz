@@ -1,5 +1,6 @@
 /* Verbinding met de Laravel-API. In ontwikkeling stuurt Vite /api door naar Laravel. */
-import type { AccountOrder, AiAdCopy, AiDescription, AiStatus, AiSupportReply, AiVideoScript, AnalyticsReport, FeedCheck, ImportResult, AuditEntry, StaffMe, TeamMember, Campaign, CampaignInput, AccountOrderDetail, AdminReturn, Catalog, Order, Product, TrackedOrder } from './types';
+import type {
+  AdminReview, ProductReviewList, ReviewItem, AccountOrder, AiAdCopy, AiDescription, AiStatus, AiSupportReply, AiVideoScript, AnalyticsReport, FeedCheck, ImportResult, AuditEntry, StaffMe, TeamMember, Campaign, CampaignInput, AccountOrderDetail, AdminReturn, Catalog, Order, Product, TrackedOrder } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -72,6 +73,11 @@ export const api = {
   /** Retour aanvragen (bestelnummer + e-mailadres als controle). Geeft de bijgewerkte retourgegevens terug. */
   createReturn: (body: { order_no: string; email: string; items: { id: number; qty: number }[]; reason: string; comment: string }) =>
     request<{ ok: boolean; rma: string } & Pick<TrackedOrder, 'returnable' | 'returnDeadline' | 'items' | 'returns'>>('POST', '/returns', body),
+  /** Geverifieerde beoordelingen: lezen (openbaar), kijken wat nog beoordeeld kan worden en schrijven met de code uit de uitnodigingsmail. */
+  reviews: (productId: string, page = 1) => request<ProductReviewList>('GET', '/products/' + encodeURIComponent(productId) + '/reviews?page=' + page),
+  reviewOrder: (orderNo: string, token: string) => request<{ items: ReviewItem[]; moderated: boolean }>('GET', '/reviews/order?order_no=' + encodeURIComponent(orderNo) + '&token=' + encodeURIComponent(token)),
+  submitReview: (body: { order_no: string; token: string; product_id: string; rating: number; title: string; body: string; name: string }) =>
+    request<{ ok: boolean; status: string; remaining: number }>('POST', '/reviews', body),
   /** AVG: inzage of wissen aanvragen. Het antwoord is altijd hetzelfde; bij bekende gegevens volgt een e-mail met een tijdelijke link. */
   privacyRequest: (email: string, type: 'export' | 'erase') => request<{ ok: boolean }>('POST', '/privacy/request', { email, type }),
   /** Wissen bevestigen met de ondertekende query (email, expires, signature) uit de e-mail. */
@@ -197,7 +203,9 @@ export const api = {
     saveNewsletter: (id: number | null, body: CampaignInput) => request<Campaign>(id ? 'PUT' : 'POST', '/admin/newsletters' + (id ? '/' + id : ''), body, true),
     deleteNewsletter: (id: number) => request<{ ok: boolean }>('DELETE', '/admin/newsletters/' + id, undefined, true),
     testNewsletter: (id: number, email: string) => request<{ ok: boolean; to: string }>('POST', '/admin/newsletters/' + id + '/test', email ? { email } : {}, true),
-    sendNewsletter: (id: number) => request<Campaign>('POST', '/admin/newsletters/' + id + '/send', {}, true)
+    sendNewsletter: (id: number) => request<Campaign>('POST', '/admin/newsletters/' + id + '/send', {}, true),
+    reviews: (status: string, page = 1) => request<{ reviews: AdminReview[]; hasMore: boolean; counts: Record<string, number>; moderated: boolean; requests: boolean }>('GET', '/admin/reviews?page=' + page + (status ? '&status=' + status : ''), undefined, true),
+    moderateReview: (id: number, body: { status: 'published' | 'hidden'; hidden_reason?: string }) => request<{ ok: boolean }>('PATCH', '/admin/reviews/' + id, body, true)
   }
 };
 
