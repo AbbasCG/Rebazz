@@ -61,7 +61,6 @@ function Header() {
   const { openCart, openTrack } = useShopUI();
   const [menu, setMenu] = useState(false);
   const [service, setService] = useState(false);
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const SERVICE = ['/verzending', '/retourneren', '/herroeping', '/faq', '/contact'];
   const inService = SERVICE.includes(pathname);
