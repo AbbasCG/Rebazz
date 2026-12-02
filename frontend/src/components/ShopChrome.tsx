@@ -420,6 +420,7 @@ export function ProductDetail({ p, onAdded }: { p: Product; onAdded: () => void 
               {!variants.length && p.compare && p.compare > p.price && <><span className="strike">{money(p.compare)}</span><span className="badge success plain">{t('save', { amount: money(p.compare - p.price) })}</span></>}
             </div>
             <p className="muted" style={{ fontSize: 12.5, marginTop: -10 }}>{zone.vat ? t('incl_vat') : t('excl_duties')}</p>
+            {p.priceRef != null && !variants.length && <p className="muted" style={{ fontSize: 12.5, marginTop: -6 }}>{t('price_lowest', { price: money(p.priceRef) })}</p>}
             {variants.length > 0 && (options.length ? options.map(o => (
               <fieldset key={o.name} className="opt-group">
                 <legend>{o.name}: <b>{sel[o.name]}</b></legend>

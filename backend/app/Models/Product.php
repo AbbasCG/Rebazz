@@ -28,6 +28,46 @@ class Product extends Model
         };
         static::saved($forget);
         static::deleted($forget);
+        // Prijsgeschiedenis: bij het aanmaken en bij elke prijswijziging een regel (voor "laagste prijs van de afgelopen 30 dagen").
+        static::saved(function (Product $p) {
+            $last = ProductPriceChange::where('product_id', $p->id)->orderByDesc('started_at')->orderByDesc('id')->first();
+            if (! $last || abs($last->price - (float) $p->price) > 0.004) {
+                ProductPriceChange::create(['product_id' => $p->id, 'price' => $p->price, 'started_at' => now()]);
+            }
+        });
+        static::deleted(fn (Product $p) => ProductPriceChange::where('product_id', $p->id)->delete());
+    }
+
+    public function priceHistory(): HasMany
+    {
+        return $this->hasMany(ProductPriceChange::class);
+    }
+
+    /**
+     * Omnibus: bij een prijsverlaging de laagste prijs uit de 30 dagen vóór die verlaging. Alleen als de laatste prijswijziging een
+     * verlaging was en de geschiedenis geladen is (de catalogus laadt hem); anders null.
+     */
+    public function priceReference(): ?float
+    {
+        if (! $this->relationLoaded('priceHistory')) {
+            return null;
+        }
+        $rows = $this->priceHistory->sortBy([['started_at', 'asc'], ['id', 'asc']])->values();
+        $n = $rows->count();
+        if ($n < 2 || (float) $rows[$n - 1]->price >= (float) $rows[$n - 2]->price) {
+            return null;
+        }
+        $start = $rows[$n - 1]->started_at;
+        $from = $start->copy()->subDays(30);
+        $min = null;
+        for ($i = 0; $i < $n - 1; $i++) {
+            // Rij $i gold van started_at tot de start van de volgende rij; telt mee als dat de 30 dagen vóór de verlaging raakt.
+            if ($rows[$i]->started_at < $start && $rows[$i + 1]->started_at > $from) {
+                $min = $min === null ? (float) $rows[$i]->price : min($min, (float) $rows[$i]->price);
+            }
+        }
+
+        return $min;
     }
 
     protected function casts(): array
@@ -117,6 +157,7 @@ class Product extends Model
             'category' => $this->category,
             'price' => $this->price,
             'compare' => $this->compare_price,
+            'priceRef' => $variants->isEmpty() ? $this->priceReference() : null, // laagste prijs van de 30 dagen vóór de laatste verlaging
             'image' => $this->image,
             'images' => array_values(array_filter((array) $this->images)),
             'icon' => $this->icon,

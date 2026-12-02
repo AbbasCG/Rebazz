@@ -20,7 +20,7 @@ export default function NewsletterInline() {
     <form className="nl-inline" onSubmit={submit}>
       <input className="input" type="email" required autoComplete="email" placeholder={t('nl_ph')} aria-label={t('nl_ph')} value={email} onChange={e => setEmail(e.target.value)} />
       <MButton className="btn btn-primary" type="submit" disabled={busy}>{t('nl_btn')}</MButton>
-      <span className="hint" dangerouslySetInnerHTML={{ __html: t('nl_hint') }} />
+      <span className="hint" dangerouslySetInnerHTML={{ __html: t('nl_hint') + ' ' + t('nl_age') }} />
     </form>
   );
 }
