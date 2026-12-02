@@ -22,7 +22,7 @@ export default function Home() {
 
 function HomeContent() {
   const { t, list, pName, country, locale } = useI18n();
-  const { catalog, money } = useShop();
+  const { catalog, money, loaded } = useShop();
   const { openProduct } = useShopUI();
   const toast = useToast();
   const [email, setEmail] = useState('');
@@ -50,23 +50,19 @@ function HomeContent() {
   }, []);
 
   const products = catalog.products.filter(p => p.status === 'active');
-  const noProducts = products.length === 0; // nog niets in de winkel: toon "binnenkort"
+  const noProducts = loaded && products.length === 0; // nog niets in de winkel (en klaar met laden): toon "binnenkort"
   const preview = products.slice(0, 4); // de volledige collectie staat op /collectie
   const hero = products.slice(0, 2);
   const titleWords = t('hero_title').split(/(<em>.*?<\/em>|\s+)/).filter(s => s && !/^\s+$/.test(s));
 
-  /* ---------- GSAP: introductie, 3D-kanteling en scroll-onthulling ---------- */
+  /* ---------- GSAP: introductie en scroll-onthulling (los van de producten, loopt één keer) ---------- */
   useGSAP(() => {
     const mm = gsap.matchMedia();
-    mm.add({ motionOk: '(prefers-reduced-motion: no-preference)', fine: '(pointer: fine)' }, ctx => {
-      const { motionOk, fine } = ctx.conditions as { motionOk: boolean; fine: boolean };
-      if (!motionOk) return;
-
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.from('.hero .eyebrow', { y: 12, opacity: 0, duration: 0.5 })
         .from('.hero h1 .w', { yPercent: 60, opacity: 0, rotateX: -50, transformOrigin: '50% 100%', stagger: 0.05, duration: 0.7 }, '-=0.25')
         .from('.hero .lead, .hero-cta, .hero-stats', { y: 16, opacity: 0, stagger: 0.08, duration: 0.55 }, '-=0.45')
-        .from('.hero-card', { y: 50, opacity: 0, rotateY: (i: number) => (i ? -18 : 18), rotateX: 10, stagger: 0.12, duration: 0.9 }, '-=0.6')
         .from('.hero-badge', { scale: 0.8, opacity: 0, duration: 0.4 }, '-=0.3');
 
       gsap.to('.hero-glow', { xPercent: 12, yPercent: 10, scale: 1.08, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
@@ -76,7 +72,18 @@ function HomeContent() {
         once: true,
         onEnter: els => gsap.fromTo(els, { y: 28, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.6, ease: 'power2.out', overwrite: true })
       });
+    });
+    return () => mm.revert();
+  }, { scope });
 
+  /* De kaarten in de hero komen pas binnen als de producten geladen zijn; dit blok loopt opnieuw als dat aantal verandert. */
+  useGSAP(() => {
+    if (hero.length === 0) return;
+    const mm = gsap.matchMedia();
+    mm.add({ motionOk: '(prefers-reduced-motion: no-preference)', fine: '(pointer: fine)' }, ctx => {
+      const { motionOk, fine } = ctx.conditions as { motionOk: boolean; fine: boolean };
+      if (!motionOk) return;
+      gsap.from('.hero-card', { y: 50, opacity: 0, rotateY: (i: number) => (i ? -18 : 18), rotateX: 10, stagger: 0.12, duration: 0.9, ease: 'power3.out' });
       if (fine) {
         const visual = document.querySelector<HTMLElement>('.hero-visual');
         const cards = gsap.utils.toArray<HTMLElement>('.hero-card');

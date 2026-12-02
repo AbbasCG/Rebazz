@@ -14,7 +14,7 @@ export default function Collection() {
 
 function CollectionContent() {
   const { t, pName, category } = useI18n();
-  const { catalog } = useShop();
+  const { catalog, loaded } = useShop();
   const { query, setQuery } = useShopUI();
   const params = new URLSearchParams(window.location.search);
   const [cat, setCat] = useState(params.get('cat') ?? 'Alle');
@@ -25,7 +25,7 @@ function CollectionContent() {
 
   const products = catalog.products.filter(p => p.status === 'active');
   const cats = ['Alle', ...new Set(products.map(p => p.category))];
-  const noProducts = products.length === 0;
+  const noProducts = loaded && products.length === 0;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter(p => (cat === 'Alle' || p.category === cat) && (!q || (pName(p) + ' ' + p.name + ' ' + category(p.category)).toLowerCase().includes(q)));
@@ -57,7 +57,7 @@ function CollectionContent() {
                 <Link className="btn btn-primary" to="/#nieuwsbrief">{t('nl_title')}</Link>
               </motion.div>
             )}
-            {!noProducts && shown.length === 0 && <motion.div key="empty" className="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t('no_results')}</motion.div>}
+            {loaded && !noProducts && shown.length === 0 && <motion.div key="empty" className="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t('no_results')}</motion.div>}
             {shown.map(p => <ProductCard key={p.id} p={p} />)}
           </AnimatePresence>
         </motion.div>

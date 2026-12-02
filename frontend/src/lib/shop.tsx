@@ -1,6 +1,7 @@
 /* Winkelstatus: catalogus (uit de API), winkelwagen, valuta en bezorgland. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import fallbackCatalog from '../data/catalog.json';
+import { SHARE } from './env';
 import { api } from './api';
 import { trackCart } from './analytics';
 import { CURRENCIES } from './i18n';
@@ -10,6 +11,7 @@ import type { CartLine, Catalog } from './types';
 interface Shop {
   catalog: Catalog;
   online: boolean;            // true = gegevens komen uit de API/database
+  loaded: boolean;            // false = de catalogus wordt nog opgehaald (toon dan nog geen producten of "niet gevonden")
   cart: CartLine[];
   count: number;
   currency: string;
@@ -26,15 +28,17 @@ const Ctx = createContext<Shop | null>(null);
 const FALLBACK = { ...(fallbackCatalog as unknown as Catalog), products: (fallbackCatalog as unknown as Catalog).products.filter(p => p.status === 'active') };
 
 export function ShopProvider({ children, locale }: { children: ReactNode; locale: string }) {
-  const [catalog, setCatalog] = useState<Catalog>(FALLBACK);
+  // De ingebouwde demo-catalogus is alleen voor de deelversie of als de server niet bereikbaar is; anders eerst een lege lijst, zodat er geen demoproducten flitsen.
+  const [catalog, setCatalog] = useState<Catalog>(SHARE ? FALLBACK : { ...FALLBACK, products: [], reviews: [] });
   const [online, setOnline] = useState(false);
+  const [loaded, setLoaded] = useState(SHARE);
   const [cart, setCart] = useState<CartLine[]>(() => load('rebazz.cart.v1', []));
   const [currency, setCurrencyState] = useState(() => load('rebazz.currency', 'EUR'));
   const [country, setCountryState] = useState(() => loadText('rebazz.country') || 'NL');
 
   useEffect(() => {
     let alive = true;
-    api.catalog().then(c => { if (alive) { setCatalog(c); setOnline(true); } }).catch(() => { /* blijft bij ingebouwde catalogus */ });
+    api.catalog().then(c => { if (alive) { setCatalog(c); setOnline(true); setLoaded(true); } }).catch(() => { if (alive) { setCatalog(FALLBACK); setLoaded(true); } }); // server onbereikbaar: ingebouwde catalogus
     return () => { alive = false; };
   }, []);
 
@@ -64,6 +68,7 @@ export function ShopProvider({ children, locale }: { children: ReactNode; locale
   const value = useMemo<Shop>(() => ({
     catalog,
     online,
+    loaded,
     cart,
     count: cart.reduce((s, l) => s + l.qty, 0),
     currency,
@@ -79,7 +84,7 @@ export function ShopProvider({ children, locale }: { children: ReactNode; locale
       try { return new Intl.NumberFormat(loc ?? locale, { style: 'currency', currency: code }).format(eur * rate); }
       catch { return code + ' ' + (eur * rate).toFixed(2); }
     }
-  }), [catalog, online, cart, currency, country, addToCart, setQty, locale]);
+  }), [catalog, online, loaded, cart, currency, country, addToCart, setQty, locale]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
