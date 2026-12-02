@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Support\Str;
 
-/** Dynamische sitemap: homepage, juridische pagina en alle actieve producten. */
+/** Dynamische sitemap: homepage, informatie- en juridische pagina's en alle actieve producten. */
 class SitemapController extends Controller
 {
     public function __invoke()
@@ -14,8 +14,10 @@ class SitemapController extends Controller
         $esc = fn (string $s) => htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $urls = [
             ['loc' => $origin.'/', 'freq' => 'weekly', 'prio' => '1.0', 'mod' => null],
-            ['loc' => $origin.'/juridisch', 'freq' => 'yearly', 'prio' => '0.3', 'mod' => null],
         ];
+        foreach (['over-ons' => '0.5', 'contact' => '0.5', 'faq' => '0.5', 'verzending' => '0.4', 'retourneren' => '0.4', 'herroeping' => '0.3', 'voorwaarden' => '0.3', 'privacy' => '0.3', 'cookies' => '0.3'] as $slug => $prio) {
+            $urls[] = ['loc' => $origin.'/'.$slug, 'freq' => 'yearly', 'prio' => $prio, 'mod' => null];
+        }
         foreach (Product::active()->orderBy('created_at')->orderBy('id')->get() as $p) {
             $slug = Str::slug($p->name);
             $urls[] = ['loc' => $origin.'/product/'.rawurlencode($p->id).($slug ? '/'.$slug : ''), 'freq' => 'weekly', 'prio' => '0.8', 'mod' => $p->updated_at?->toDateString()];

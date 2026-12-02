@@ -241,7 +241,7 @@ function HomeContent() {
           <form onSubmit={subscribe}>
             <input className="input" id="nlEmail" type="email" required placeholder={t('nl_ph')} aria-label={t('nl_ph')} value={email} onChange={e => setEmail(e.target.value)} />
             <MButton className="btn btn-primary btn-lg" type="submit">{t('nl_btn')}</MButton>
-            <span className="hint" dangerouslySetInnerHTML={{ __html: t('nl_hint').replace('juridisch.html', '/juridisch') }} />
+            <span className="hint" dangerouslySetInnerHTML={{ __html: t('nl_hint') }} />
           </form>
         </div>
       </section>

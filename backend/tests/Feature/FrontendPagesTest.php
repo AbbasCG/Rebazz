@@ -99,7 +99,10 @@ HTML);
         $this->assertStringContainsString('application/xml', $res->headers->get('Content-Type'));
         $xml = $res->getContent();
         $this->assertStringContainsString('<loc>https://rebazz.test/</loc>', $xml);
-        $this->assertSame(Product::active()->count() + 2, substr_count($xml, '<url>'));
+        foreach (['over-ons', 'contact', 'faq', 'verzending', 'retourneren', 'herroeping', 'voorwaarden', 'privacy', 'cookies'] as $page) {
+            $this->assertStringContainsString('<loc>https://rebazz.test/'.$page.'</loc>', $xml);
+        }
+        $this->assertSame(Product::active()->count() + 10, substr_count($xml, '<url>'));
         $draft = Product::where('status', '!=', 'active')->first();
         if ($draft) {
             $this->assertStringNotContainsString('/product/'.$draft->id, $xml);
