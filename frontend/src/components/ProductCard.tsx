@@ -35,6 +35,7 @@ export default function ProductCard({ p }: { p: Product }) {
       <div className="body">
         <span className="cat">{category(p.category)}</span>
         <h3><a href={productPath(p)} onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); openProduct(p); } }} style={{ color: 'inherit', textDecoration: 'none' }}>{pName(p)}</a></h3>
+        {p.priceRef != null && !hasVariants && <span className="price-ref">{t('price_lowest', { price: money(p.priceRef) })}</span>}
         {p.reviews > 0 && <div className="rating"><Stars rating={p.rating} /><span>{p.rating.toLocaleString(locale)} ({p.reviews})</span></div>}
         <div className="price-row">
           <span className="price">{varied ? t('from_price', { price: money(Math.min(...prices)) }) : money(hasVariants ? p.variants![0].price : p.price)}{!hasVariants && p.compare && p.compare > p.price ? <small className="strike">{money(p.compare)}</small> : null}</span>

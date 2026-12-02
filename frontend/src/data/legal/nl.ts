@@ -52,6 +52,7 @@ export const nl: DocSet = {
         'Contact met de klantenservice en technische logbestanden: niet langer dan nodig voor de afhandeling en de beveiliging.'] },
       { h: 'Uw rechten', p: ['U heeft het recht op inzage, correctie, verwijdering, beperking van de verwerking en overdraagbaarheid van uw gegevens, en het recht om bezwaar te maken. Heeft u toestemming gegeven, dan mag u die op elk moment intrekken. Op de pagina Mijn gegevens kunt u een verzoek indienen; wij reageren binnen een maand. Komen wij er niet uit, dan kunt u een klacht indienen bij de Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl).'] },
       { h: 'Beveiliging', p: ['Wij beveiligen onze website met versleutelde verbindingen (HTTPS), beperken de toegang tot persoonsgegevens tot wie dat nodig heeft en bewaren dagelijks een back-up. Betaalgegevens komen niet op onze servers.'] },
+      { h: 'Kinderen', p: ['Onze website en nieuwsbrief zijn niet bedoeld voor kinderen onder de 16 jaar en wij verzamelen niet bewust persoonsgegevens van hen. Bestellingen en toestemmingen (zoals voor de nieuwsbrief) vragen wij alleen aan personen van 16 jaar en ouder; voor jongere kinderen is toestemming van hun ouders of voogd nodig. Denkt u dat wij gegevens van een kind hebben? Mail {email}; wij verwijderen die dan zo snel mogelijk.'] },
       { h: 'Cookies en lokale opslag', p: ['Welke cookies en gegevens wij op uw apparaat plaatsen, leest u in onze cookieverklaring.'] },
       { h: 'Wijzigingen', p: ['Wij kunnen deze verklaring aanpassen. De datum van de laatste wijziging staat bovenaan deze pagina.'] }
     ]
@@ -117,6 +118,7 @@ export const nl: DocSet = {
         '30 dagen bedenktijd: u mag uw bestelling 30 dagen na ontvangst zonder reden retourneren.',
         'Veilig betalen: via een gecertificeerde betaaldienstverlener; uw betaalgegevens komen niet op onze servers.',
         'Gewoon bereikbaar: wij reageren op werkdagen binnen 24 uur op uw bericht.'] },
+      { h: 'Licenties', p: ['De lettertypen Inter en Fraunces gebruiken wij onder de SIL Open Font License 1.1. De winkel is gebouwd met Laravel en React (MIT-licentie). Foto\'s en teksten van producten gebruiken wij alleen met toestemming van de rechthebbende.'] },
       { h: 'Contact', p: ['Een vraag of opmerking? Kijk op onze contactpagina of mail naar {email}.'] }
     ]
   },

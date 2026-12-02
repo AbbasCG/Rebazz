@@ -57,6 +57,8 @@ export interface Product {
   name: string;
   category: string;
   price: number;
+  /** Laagste prijs van de 30 dagen vóór de laatste prijsverlaging (alleen als er een verlaging was). */
+  priceRef?: number | null;
   compare: number | null;
   cost?: number;
   image: string;

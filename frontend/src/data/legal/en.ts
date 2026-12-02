@@ -52,6 +52,7 @@ export const en: DocSet = {
         'Customer-service contact and technical logs: no longer than needed for handling and security.'] },
       { h: 'Your rights', p: ['You have the right to access, rectify, erase, restrict and port your data, and the right to object. If you gave consent, you may withdraw it at any time. You can submit a request on the My data page; we respond within one month. If we cannot resolve it, you can lodge a complaint with the Dutch Data Protection Authority (autoriteitpersoonsgegevens.nl) or with the authority in your own country.'] },
       { h: 'Security', p: ['We protect our website with encrypted connections (HTTPS), limit access to personal data to those who need it and keep a daily backup. Payment details do not reach our servers.'] },
+      { h: 'Children', p: ['Our website and newsletter are not intended for children under 16 and we do not knowingly collect their personal data. We only ask people aged 16 and over to place orders or give consent (for example for the newsletter); younger children need the consent of a parent or guardian. If you think we hold a child\'s data, email {email} and we will delete it as soon as possible.'] },
       { h: 'Cookies and local storage', p: ['Which cookies and data we place on your device is explained in our cookie statement.'] },
       { h: 'Changes', p: ['We may update this statement. The date of the latest change is shown at the top of this page.'] }
     ]
@@ -117,6 +118,7 @@ export const en: DocSet = {
         '30 days to change your mind: return your order within 30 days of receipt without giving a reason.',
         'Safe payment: through a certified payment provider; your payment details never reach our servers.',
         'Easy to reach: we reply to your message within 24 hours on working days.'] },
+      { h: 'Licences', p: ['We use the Inter and Fraunces typefaces under the SIL Open Font License 1.1. The shop is built with Laravel and React (MIT licence). We only use product photos and texts with the permission of the rights holder.'] },
       { h: 'Contact', p: ['A question or comment? See our contact page or write to {email}.'] }
     ]
   },

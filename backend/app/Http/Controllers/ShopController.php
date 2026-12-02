@@ -41,7 +41,7 @@ class ShopController extends Controller
             'currency' => config('shop.currency'),
             'zones' => config('shop.zones'),
             'reviews' => Setting::get('reviews', []),
-            'products' => Product::active()->with('variants')->orderBy('created_at')->orderBy('id')->get()->map->toApi()->values()->all(),
+            'products' => Product::active()->with(['variants', 'priceHistory'])->orderBy('created_at')->orderBy('id')->get()->map->toApi()->values()->all(),
         ]);
 
         return response()->json($payload);
