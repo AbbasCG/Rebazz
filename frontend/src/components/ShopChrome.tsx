@@ -112,7 +112,6 @@ function Header() {
             </select>
             <ThemeToggle label={t('theme')} />
             {!SHARE && <Link className="icon-btn" to="/account" aria-label={t('acc_title')} title={customer ? customer.email : t('acc_title')}><Icon name="users" size={20} /></Link>}
-            {!SHARE && <Link className="icon-btn" to="/beheer" id="adminLink" aria-label={t('admin')}><Icon name="dashboard" size={20} /></Link>}
             <MButton className="icon-btn" onClick={openCart} aria-label={t('cart_open')}>
               <Icon name="cart" size={20} />
               <AnimatePresence>
