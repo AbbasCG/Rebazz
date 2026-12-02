@@ -25,6 +25,7 @@ const STORAGE: { name: string; purpose: [string, string]; kind: 'func' | 'analyt
   { name: 'rebazz.lang · rebazz.currency · rebazz.country · rebazz.theme', purpose: ['Uw taal, valuta, land en lichte of donkere weergave', 'Your language, currency, country and light or dark display'], kind: 'func', keep: ['Tot u ze wist', 'Until you clear them'] },
   { name: 'rebazz.cookie.v1', purpose: ['Uw cookiekeuze', 'Your cookie choice'], kind: 'func', keep: ['Tot u uw keuze wijzigt', 'Until you change your choice'] },
   { name: 'rebazz.customer.token · rebazz.wish.v1', purpose: ['Ingelogd blijven op Mijn account en uw verlanglijst', 'Staying signed in to My account, and your wish list'], kind: 'func', keep: ['Tot u uitlogt', 'Until you sign out'] },
+  { name: 'rebazz.recent', purpose: ['Onlangs bekeken producten (alleen deze sessie)', 'Recently viewed products (this session only)'], kind: 'func', keep: ['Sessie', 'Session'] },
   { name: 'XSRF-TOKEN', purpose: ['Beveiliging tegen misbruik van formulieren (cookie)', 'Protection against form misuse (cookie)'], kind: 'func', keep: ['Sessie', 'Session'] },
   { name: 'rebazz.vid · rebazz.sid · rebazz.attr · rebazz.purchase.*', purpose: ['Eigen bezoekstatistieken, zonder derden', 'Our own visit statistics, without third parties'], kind: 'analytics', keep: ['Bezoeker-id tot u toestemming intrekt; de rest per sessie', 'Visitor ID until you withdraw consent; the rest per session'] }
 ];

@@ -1,6 +1,6 @@
 /* Kop, voet, winkelwagen, productvenster, bestelling volgen en cookiebanner. */
 import { AnimatePresence, motion } from 'motion/react';
-import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { trackProduct } from '../lib/analytics';
@@ -58,6 +58,13 @@ export default function ShopChrome({ children, compact = false }: { children: Re
   const location = useLocation();
 
   useEffect(() => { if (location.hash === '#volgen') setTrackOpen(true); }, [location.hash]);
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('cart') !== 'open') return;
+    setCartOpen(true);
+    params.delete('cart');
+    window.history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params.toString() : ''));
+  }, [location.search, location.pathname]);
   useEffect(() => {
     const anyOpen = cartOpen || trackOpen;
     document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -245,11 +252,19 @@ function Footer({ compact = false }: { compact?: boolean }) {
 /* ---------- Winkelwagen ---------- */
 function CartDrawer({ onClose }: { onClose: () => void }) {
   const { t, pName, country: countryName, rtl } = useI18n();
-  const { catalog, cart, setQty, money, country } = useShop();
+  const { catalog, cart, setQty, addToCart, money, country } = useShop();
   const navigate = useNavigate();
+  const [removed, setRemoved] = useState<{ id: string; qty: number; v?: number; name: string } | null>(null);
   const q = quote(catalog.products, catalog.zones, cart, country);
   const zone = zoneFor(catalog.zones, country) ?? catalog.zones[catalog.zones.length - 1];
   const remaining = q ? Math.max(0, zone.freeFrom - q.subtotal) : 0;
+  /* Tot twee producten (zonder opties) die niet in de wagen zitten: eerst de goedkoopste die de gratis verzending haalt, anders de goedkoopste. */
+  const suggestions = useMemo(() => {
+    if (!q || remaining <= 0) return [];
+    const inCart = new Set(q.lines.map(l => l.product.id));
+    const pool = catalog.products.filter(p => p.status === 'active' && p.inStock !== false && !p.variants?.length && !inCart.has(p.id)).sort((a, b) => a.price - b.price);
+    return [...pool.filter(p => p.price >= remaining), ...pool.filter(p => p.price < remaining)].slice(0, 2);
+  }, [q, remaining, catalog.products]);
   const dlg = useRef<HTMLElement>(null);
   useDialogFocus(dlg);
   return (
@@ -257,6 +272,12 @@ function CartDrawer({ onClose }: { onClose: () => void }) {
       initial={{ x: rtl ? '-100%' : '100%' }} animate={{ x: 0 }} exit={{ x: rtl ? '-100%' : '100%' }} transition={spring}>
       <div className="drawer-head"><h3>{t('cart_title')}</h3><button className="icon-btn" onClick={onClose} aria-label={t('close')}><Icon name="x" size={20} /></button></div>
       <div className="drawer-body">
+        {removed && (
+          <div className="undo" role="status">
+            <span>{t('cart_removed', { name: removed.name })}</span>
+            <button type="button" onClick={() => { addToCart(removed.id, removed.qty, removed.v); setRemoved(null); }}>{t('cart_undo')}</button>
+          </div>
+        )}
         {!q ? (
           <div style={{ textAlign: 'center', padding: '60px 10px' }} className="muted"><div style={{ display: 'grid', placeItems: 'center', marginBottom: 12 }}><Icon name="cart" size={36} /></div>{t('cart_empty')}</div>
         ) : (
@@ -278,11 +299,24 @@ function CartDrawer({ onClose }: { onClose: () => void }) {
                       <span>{l.qty}</span>
                       <button onClick={() => setQty(l.product.id, l.qty + 1, l.variant?.id)} aria-label={t('more')}><Icon name="plus" /></button>
                     </div>
+                    <button type="button" className="cart-remove" onClick={() => { setRemoved({ id: l.product.id, qty: l.qty, v: l.variant?.id, name: pName(l.product) }); setQty(l.product.id, 0, l.variant?.id); }}>{t('cart_remove')}</button>
                   </div>
                   <b style={{ fontSize: 14 }}>{money(l.unit * l.qty)}</b>
                 </motion.div>
               ))}
             </AnimatePresence>
+            {suggestions.length > 0 && (
+              <div className="cart-suggest">
+                <h4>{t('cart_suggest_t')}</h4>
+                {suggestions.map(p => (
+                  <div className="suggest-row" key={p.id}>
+                    <ProductVisual p={p} />
+                    <div><b>{pName(p)}</b><span>{money(p.price)}</span></div>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => addToCart(p.id)} aria-label={t('added', { name: pName(p) })}><Icon name="plus" size={15} />{t('add_to_cart')}</button>
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>
@@ -361,6 +395,18 @@ export function ProductDetail({ p, onAdded }: { p: Product; onAdded: () => void 
   const days: [number, number] = [Math.max(p.days[0], zone.days[0]), Math.max(p.days[1], zone.days[1])];
   const collator = new Intl.Collator(locale);
   const codes = catalog.zones.flatMap(z => z.countries).map(c => [c, countryName(c)] as const).sort((a, b) => collator.compare(a[1], b[1]));
+  const cannotAdd = soldOut || (variants.length > 0 && !variant);
+  const add = () => { addToCart(p.id, qty, variant?.id); toast(t('added', { name: pName(p) })); onAdded(); };
+  // De koopbalk onderaan het scherm (alleen op de telefoon) verschijnt zodra de gewone knop uit beeld is.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const [barVisible, setBarVisible] = useState(false);
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setBarVisible(!entry.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [p.id]);
   return (
     <article className="product-detail">
         <div className="pdp">
@@ -413,19 +459,25 @@ export function ProductDetail({ p, onAdded }: { p: Product; onAdded: () => void 
               <div><Icon name="package" /><span dangerouslySetInnerHTML={{ __html: t('ship_cost', { rate: money(zone.rate), free: money(zone.freeFrom) }, true) }} /></div>
               <div><Icon name="refresh" /><span>{t('returns_30')}</span></div>
             </div>
-            <div className="pdp-actions">
+            <div className="pdp-actions" ref={actionsRef}>
               <div className="qty">
                 <button onClick={() => setQtyState(q => Math.max(1, q - 1))} aria-label={t('less')}><Icon name="minus" /></button>
                 <span>{qty}</span>
                 <button onClick={() => setQtyState(q => Math.min(left ?? 20, q + 1))} aria-label={t('more')}><Icon name="plus" /></button>
               </div>
-              <MButton className="btn btn-primary btn-lg" style={{ flex: 1 }} disabled={soldOut || (variants.length > 0 && !variant)} onClick={() => { addToCart(p.id, qty, variant?.id); toast(t('added', { name: pName(p) })); onAdded(); }}>
+              <MButton className="btn btn-primary btn-lg" style={{ flex: 1 }} disabled={cannotAdd} onClick={add}>
                 <Icon name="cart" />{soldOut ? t('sold_out') : t('add_long')}
               </MButton>
             </div>
             <p className="hint" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="lock" size={15} />{t('secure_pay')} · SKU {variant?.sku || p.sku}</p>
           </div>
         </div>
+        {barVisible && (
+          <div className="sticky-atc">
+            <div className="sa-info"><b>{pName(p)}</b><span>{money(unit)}</span></div>
+            <MButton className="btn btn-primary" disabled={cannotAdd} onClick={add}><Icon name="cart" size={16} />{soldOut ? t('sold_out') : t('add_to_cart')}</MButton>
+          </div>
+        )}
     </article>
   );
 }
@@ -433,8 +485,11 @@ export function ProductDetail({ p, onAdded }: { p: Product; onAdded: () => void 
 /* ---------- Bestelling volgen ---------- */
 function TrackModal({ onClose }: { onClose: () => void }) {
   const { t, list, locale } = useI18n();
-  const [code, setCode] = useState('');
-  const [email, setEmail] = useState('');
+  const [prefill] = useState<{ code?: string; email?: string } | null>(() => {
+    try { const v = JSON.parse(sessionStorage.getItem('rebazz.track') ?? 'null'); sessionStorage.removeItem('rebazz.track'); return v; } catch { return null; }
+  });
+  const [code, setCode] = useState(prefill?.code ?? '');
+  const [email, setEmail] = useState(prefill?.email ?? '');
   const [state, setState] = useState<'idle' | 'loading' | 'none' | 'ok'>('idle');
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const submit = async (e: FormEvent) => {

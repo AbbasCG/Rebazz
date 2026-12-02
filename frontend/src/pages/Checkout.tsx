@@ -1,7 +1,7 @@
 /* Afrekenen: land + verzendmethode kiezen, daarna betalen bij Stripe.
    De server berekent de prijzen opnieuw uit de database. */
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon, MButton, ThemeToggle } from '../components/ui';
 import { api, ApiError } from '../lib/api';
@@ -22,6 +22,7 @@ export default function Checkout() {
   const [termsErr, setTermsErr] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useEffect(() => { if (error) document.getElementById('co-error')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [error]);
 
   const q = quote(catalog.products, catalog.zones, cart, country, ship);
   const std = quote(catalog.products, catalog.zones, cart, country, 'standard');
@@ -54,7 +55,7 @@ export default function Checkout() {
     return (
       <>
         {header}
-        <main className="container"><div className="confirm"><h1>{t('co_empty_title')}</h1><p className="muted" style={{ margin: '12px 0 24px' }}>{t('co_empty_text')}</p><Link className="btn btn-primary btn-lg" to="/#collectie">{t('co_to_collection')}</Link></div></main>
+        <main className="container"><div className="confirm"><h1>{t('co_empty_title')}</h1><p className="muted" style={{ margin: '12px 0 24px' }}>{t('co_empty_text')}</p><Link className="btn btn-primary btn-lg" to="/collectie">{t('co_to_collection')}</Link></div></main>
       </>
     );
   }
@@ -69,7 +70,7 @@ export default function Checkout() {
   const pay = async () => {
     setError('');
     if (noPay) return;
-    if (!terms) { setTermsErr(true); return; }
+    if (!terms) { setTermsErr(true); const box = document.getElementById('terms'); box?.scrollIntoView({ block: 'center', behavior: 'smooth' }); box?.focus(); return; }
     setBusy(true);
     try {
       const items = q.lines.map(l => ({ id: l.product.id, qty: l.qty, name: pName(l.product), ...(l.variant ? { v: l.variant.id } : {}) }));
@@ -115,10 +116,10 @@ export default function Checkout() {
               <div className="pay-icons" style={{ margin: '0 0 16px' }}>{(PAY_BY_COUNTRY[country] ?? []).concat(['VISA', 'Mastercard', 'AMEX', 'Apple Pay', 'Google Pay', 'PayPal', 'Klarna']).map(p => <span key={p}>{p}</span>)}</div>
               <div className="notice"><Icon name="info" size={16} /><span>{t('co_redirect')}</span></div>
               <div className="stack" style={{ marginTop: 18 }}>
-                <label className="check"><input type="checkbox" id="terms" checked={terms} onChange={e => { setTerms(e.target.checked); if (e.target.checked) setTermsErr(false); }} /> <span dangerouslySetInnerHTML={{ __html: t('co_terms') }} /></label>
+                <label className="check"><input type="checkbox" id="terms" aria-invalid={termsErr} aria-describedby={termsErr ? 'terms-err' : undefined} checked={terms} onChange={e => { setTerms(e.target.checked); if (e.target.checked) setTermsErr(false); }} /> <span dangerouslySetInnerHTML={{ __html: t('co_terms') }} /></label>
                 <AnimatePresence>
-                  {termsErr && <motion.span className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{t('co_terms_err')}</motion.span>}
-                  {error && <motion.span className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{error}</motion.span>}
+                  {termsErr && <motion.span id="terms-err" role="alert" className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{t('co_terms_err')}</motion.span>}
+                  {error && <motion.span id="co-error" role="alert" className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{error}</motion.span>}
                 </AnimatePresence>
                 {noPay && <div className="notice" role="status"><Icon name="info" size={16} /><span>{t('co_nopay')}</span></div>}
                 <MButton className="btn btn-accent btn-lg btn-block" type="submit" disabled={busy || noPay} style={{ height: 'auto', minHeight: 52, whiteSpace: 'normal' }}>
@@ -129,7 +130,7 @@ export default function Checkout() {
             </section>
           </div>
           <aside className="co-section summary">
-            <h2 style={{ justifyContent: 'space-between' }}><span>{t('co_your_order')}</span><Link to="/" style={{ fontSize: 13, fontWeight: 500 }}>{t('co_edit')}</Link></h2>
+            <h2 style={{ justifyContent: 'space-between' }}><span>{t('co_your_order')}</span><Link to="/collectie?cart=open" style={{ fontSize: 13, fontWeight: 500 }}>{t('co_edit')}</Link></h2>
             {q.lines.map(l => (
               <div className="line" key={l.key}>
                 <div className={'pv' + ((l.variant?.image || l.product.image) ? ' has-img' : '')} style={{ ['--h' as string]: l.product.hue }}>
