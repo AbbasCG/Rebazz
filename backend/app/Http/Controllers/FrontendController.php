@@ -46,6 +46,14 @@ class FrontendController extends Controller
             }
         } elseif ($path === '') {
             $html = $this->injectHome($html);
+        } elseif (preg_match('#^collectie/([^/]+)$#', $path, $m)) {
+            $category = $this->categoryFor(rawurldecode($m[1]));
+            if ($category !== null) {
+                $html = $this->injectCategory($html, $category);
+            } else {
+                $status = 404; // onbekende categorie: echte 404 voor zoekmachines
+                $html = $this->setHead($html, ['title' => 'Rebazz', 'robots' => 'noindex, nofollow']);
+            }
         } elseif (isset(self::PAGES[$path])) {
             [$title, $description] = self::PAGES[$path];
             $url = $this->origin().'/'.$path;
@@ -53,6 +61,32 @@ class FrontendController extends Controller
         }
 
         return response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-cache']);
+    }
+
+    /** De categorie (zoals in de database) die bij dit adresdeel hoort, of null. Alleen categorieën met actieve producten bestaan. */
+    private function categoryFor(string $slug): ?string
+    {
+        foreach (Product::active()->distinct()->pluck('category') as $category) {
+            if ($category !== null && $category !== '' && Str::slug($category) === $slug) {
+                return $category;
+            }
+        }
+
+        return null;
+    }
+
+    private function injectCategory(string $html, string $category): string
+    {
+        $url = $this->origin().'/collectie/'.Str::slug($category);
+        $products = Product::active()->where('category', $category)->orderBy('created_at')->orderBy('id')->get();
+        $items = $products->map(fn (Product $p) => '<li><a href="'.$this->e($this->productUrl($p)).'">'.$this->e($p->name).'</a> — € '.number_format((float) $p->price, 2, ',', '.').'</li>')->implode('');
+
+        return $this->setHead($html, [
+            'title' => $category.' — Rebazz',
+            'description' => 'Bekijk alle producten in de categorie '.$category.' van Rebazz: zorgvuldig geselecteerd, met duidelijke prijzen inclusief btw en 30 dagen bedenktijd.',
+            'canonical' => $url, 'url' => $url,
+            'noscript' => '<main><h1>'.$this->e($category).'</h1>'.($items ? '<ul>'.$items.'</ul>' : '').'<p><a href="'.$this->e($this->origin().'/collectie').'">Rebazz</a></p></main>',
+        ]);
     }
 
     private function origin(): string

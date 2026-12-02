@@ -7,7 +7,7 @@ import { useI18n } from '../lib/i18n';
 import { usePageMeta } from '../lib/meta';
 import { getRecent, pushRecent } from '../lib/recent';
 import { useShop } from '../lib/shop';
-import { productPath } from '../lib/slug';
+import { categoryPath, productPath } from '../lib/slug';
 import NotFound from './NotFound';
 
 function Inner({ id }: { id: string }) {
@@ -49,7 +49,7 @@ function Inner({ id }: { id: string }) {
       <nav className="crumbs" aria-label="breadcrumb">
         <Link to="/">Rebazz</Link><span aria-hidden="true">/</span>
         <Link to="/collectie">{t('coll_title')}</Link><span aria-hidden="true">/</span>
-        <Link to={'/collectie?cat=' + encodeURIComponent(p.category)}>{category(p.category)}</Link><span aria-hidden="true">/</span>
+        <Link to={categoryPath(p.category)}>{category(p.category)}</Link><span aria-hidden="true">/</span>
         <span>{pName(p)}</span>
       </nav>
       <ProductDetail p={p} onAdded={openCart} />

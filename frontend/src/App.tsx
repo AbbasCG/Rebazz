@@ -45,7 +45,7 @@ function ShopRoutes() {
   const path = location.pathname;
   const isAdmin = path.startsWith('/beheer');
   const isProduct = path.startsWith('/product/'); // de productpagina zet zelf titel, canonical en gegevens
-  const isInfo = INFO_PATHS.includes(path) || path === '/collectie' || path === '/zo-werkt-het'; // informatiepagina's zetten zelf titel, omschrijving en canonical
+  const isInfo = INFO_PATHS.includes(path) || path === '/collectie' || path.startsWith('/collectie/') || path === '/zo-werkt-het'; // informatiepagina's zetten zelf titel, omschrijving en canonical
   const title = isAdmin || isProduct ? '' // het beheer zet zijn eigen titel
     : path === '/checkout' ? `${t('co_title')} — Rebazz`
     : path === '/juridisch' ? `${t('f_legal')} — Rebazz`
@@ -66,6 +66,7 @@ function ShopRoutes() {
           <Route path="/account" element={<Page><Account /></Page>} />
           <Route path="/beoordelen" element={<Page><ReviewWrite /></Page>} />
           <Route path="/collectie" element={<Page><Collection /></Page>} />
+          <Route path="/collectie/:cat" element={<Page><Collection /></Page>} />
           <Route path="/zo-werkt-het" element={<Page><HowItWorks /></Page>} />
           <Route path="/juridisch" element={<Page><LegacyLegal /></Page>} />
           {INFO_PATHS.map(p => <Route key={p} path={p} element={<Page><InfoPage slug={p.slice(1)} /></Page>} />)}
