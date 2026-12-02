@@ -22,6 +22,8 @@ const Admin = lazy(() => import('./admin/AdminApp'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const Thanks = lazy(() => import('./pages/Thanks'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
+const Collection = lazy(() => import('./pages/Collection'));
+const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const LegacyLegal = lazy(() => import('./pages/LegacyLegal'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const PrivacyRequest = lazy(() => import('./pages/PrivacyRequest'));
@@ -42,7 +44,7 @@ function ShopRoutes() {
   const path = location.pathname;
   const isAdmin = path.startsWith('/beheer');
   const isProduct = path.startsWith('/product/'); // de productpagina zet zelf titel, canonical en gegevens
-  const isInfo = INFO_PATHS.includes(path); // informatiepagina's zetten zelf titel, omschrijving en canonical
+  const isInfo = INFO_PATHS.includes(path) || path === '/collectie' || path === '/zo-werkt-het'; // informatiepagina's zetten zelf titel, omschrijving en canonical
   const title = isAdmin || isProduct ? '' // het beheer zet zijn eigen titel
     : path === '/checkout' ? `${t('co_title')} — Rebazz`
     : path === '/juridisch' ? `${t('f_legal')} — Rebazz`
@@ -61,6 +63,8 @@ function ShopRoutes() {
           <Route path="/privacy-verzoek" element={<Page><PrivacyRequest mode="request" /></Page>} />
           <Route path="/privacy-verzoek/bevestigen" element={<Page><PrivacyRequest mode="confirm" /></Page>} />
           <Route path="/account" element={<Page><Account /></Page>} />
+          <Route path="/collectie" element={<Page><Collection /></Page>} />
+          <Route path="/zo-werkt-het" element={<Page><HowItWorks /></Page>} />
           <Route path="/juridisch" element={<Page><LegacyLegal /></Page>} />
           {INFO_PATHS.map(p => <Route key={p} path={p} element={<Page><InfoPage slug={p.slice(1)} /></Page>} />)}
           <Route path="/beheer/*" element={<Suspense fallback={<div style={{ padding: 40 }}>Laden…</div>}><Admin /></Suspense>} />

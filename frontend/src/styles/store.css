@@ -236,9 +236,6 @@ section { scroll-margin-top: 90px; }
 @media (max-width: 1080px) {
   .grid { grid-template-columns: repeat(3, 1fr); }
   .site-header .container { gap: 12px; }
-  .main-nav { display: none; position: absolute; top: 72px; left: 0; right: 0; background: var(--surface); flex-direction: column; padding: 12px 16px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
-  .main-nav.open { display: flex; }
-  .menu-toggle { display: inline-grid; }
 }
 @media (max-width: 860px) {
   .container { padding: 0 16px; }
@@ -313,3 +310,43 @@ section { scroll-margin-top: 90px; }
 .acc-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin: 18px 0; flex-wrap: wrap; }
 .acc-tabs button { background: none; border: 0; padding: 10px 14px; font: inherit; cursor: pointer; color: var(--muted, inherit); border-bottom: 2px solid transparent; }
 .acc-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+
+/* ---- Kop: actieve pagina en uitklapmenu Klantenservice ---- */
+.main-nav a.active, .main-nav .nav-drop > button.active { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 -2px 0 var(--gold); }
+.nav-drop { position: relative; }
+.nav-drop > button { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border: 0; background: none; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.nav-drop > button:hover { background: var(--surface-2); color: var(--ink); }
+.nav-drop > button .icon { transition: transform .2s; }
+.nav-drop.open > button .icon { transform: rotate(180deg); }
+.nav-drop-menu { display: none; position: absolute; top: calc(100% + 8px); inset-inline-start: 0; min-width: 240px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); z-index: 60; }
+.nav-drop.open .nav-drop-menu { display: grid; gap: 2px; }
+.nav-drop-menu a { padding: 10px 12px; }
+
+/* ---- Eigen pagina's: collectie, zo werkt het ---- */
+.page-top { padding-top: 36px; }
+.crumbs { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.page-title { font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 4vw, 48px); line-height: 1.12; letter-spacing: -.01em; }
+[dir="rtl"] .page-title { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', serif; font-weight: 600; letter-spacing: 0; }
+.section-more { display: flex; justify-content: center; margin-top: 28px; }
+.coll-search { display: block; width: 100%; max-width: 420px; margin-bottom: 24px; }
+.how-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.how-link { display: flex; align-items: center; gap: 12px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); color: var(--ink); text-decoration: none; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; text-align: start; transition: border-color .2s, transform .2s; }
+.how-link span { flex: 1; }
+.how-link:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.how-cta { display: flex; justify-content: center; margin-top: 40px; }
+@media (max-width: 1080px) {
+  .how-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) { .page-top { padding-top: 24px; } }
+@media (max-width: 1180px) {
+  .main-nav { display: none; position: absolute; top: 72px; left: 0; right: 0; background: var(--surface); flex-direction: column; padding: 12px 16px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+  .main-nav.open { display: flex; }
+  .menu-toggle { display: inline-grid; }
+  .main-nav .nav-drop { display: grid; }
+  .main-nav .nav-drop > button { justify-content: space-between; width: 100%; padding: 10px 12px; }
+  .nav-drop-menu { position: static; min-width: 0; border: 0; box-shadow: none; padding: 0 0 0 12px; margin-bottom: 4px; }
+  .main-nav a, .main-nav .nav-drop > button { font-size: 15px; }
+}
+@media (max-width: 520px) { .how-links { grid-template-columns: minmax(0, 1fr); } }

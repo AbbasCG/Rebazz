@@ -1,15 +1,14 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import ProductCard from '../components/ProductCard';
 import ShopChrome, { useShopUI } from '../components/ShopChrome';
-import WishButton from '../components/WishButton';
 import { Icon, MButton, ProductVisual, Stars, useToast } from '../components/ui';
 import { api } from '../lib/api';
 import { escapeHtml, useI18n } from '../lib/i18n';
 import { useShop } from '../lib/shop';
-import { productPath } from '../lib/slug';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -22,11 +21,10 @@ export default function Home() {
 }
 
 function HomeContent() {
-  const { t, list, pName, category, country, locale } = useI18n();
-  const { catalog, money, addToCart } = useShop();
-  const { openProduct, query } = useShopUI();
+  const { t, list, pName, country, locale } = useI18n();
+  const { catalog, money } = useShop();
+  const { openProduct } = useShopUI();
   const toast = useToast();
-  const [cat, setCat] = useState('Alle');
   const [email, setEmail] = useState('');
   const scope = useRef<HTMLDivElement>(null);
 
@@ -44,12 +42,8 @@ function HomeContent() {
   }, []);
 
   const products = catalog.products.filter(p => p.status === 'active');
-  const cats = ['Alle', ...new Set(products.map(p => p.category))];
-  const noProducts = products.length === 0; // nog niets in de winkel: toon "binnenkort" in plaats van een lege zoekopdracht
-  const list2 = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return products.filter(p => (cat === 'Alle' || p.category === cat) && (!q || (pName(p) + ' ' + p.name + ' ' + category(p.category)).toLowerCase().includes(q)));
-  }, [products, cat, query, pName, category]);
+  const noProducts = products.length === 0; // nog niets in de winkel: toon "binnenkort"
+  const preview = products.slice(0, 4); // de volledige collectie staat op /collectie
   const hero = products.slice(0, 2);
   const titleWords = t('hero_title').split(/(<em>.*?<\/em>|\s+)/).filter(s => s && !/^\s+$/.test(s));
 
@@ -113,8 +107,8 @@ function HomeContent() {
             </h1>
             <p className="lead">{t('hero_lead')}</p>
             <div className="hero-cta">
-              <a href="#collectie" className="btn btn-primary btn-lg">{t('cta_shop')}</a>
-              <a href="#werkwijze" className="btn btn-outline btn-lg">{t('cta_how')}</a>
+              <Link to="/collectie" className="btn btn-primary btn-lg">{t('cta_shop')}</Link>
+              <Link to="/zo-werkt-het" className="btn btn-outline btn-lg">{t('cta_how')}</Link>
             </div>
             <div className="hero-stats">
               <div><strong>{t('stat_countries_val')}</strong><span>{t('stat_countries')}</span></div>
@@ -149,51 +143,18 @@ function HomeContent() {
         <div className="container">
           <div className="section-head">
             <div><h2>{t('coll_title')}</h2><p>{t('coll_lead')}</p></div>
-            {!noProducts && <div className="chips" role="tablist">
-              {cats.map(c => (
-                <motion.button key={c} className={'chip' + (c === cat ? ' active' : '')} role="tab" aria-selected={c === cat} onClick={() => setCat(c)} whileTap={{ scale: 0.95 }}>
-                  {c === 'Alle' ? t('cat_all') : category(c)}
-                </motion.button>
-              ))}
-            </div>}
+            {!noProducts && <Link to="/collectie" className="btn btn-outline">{t('btn_all_products')}<Icon name="arrow" size={16} /></Link>}
           </div>
-          <motion.div className="grid" layout>
-            <AnimatePresence mode="popLayout">
-              {noProducts && (
-                <motion.div key="soon" className="empty-state soon" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <h3>{t('coll_soon_t')}</h3>
-                  <p>{t('coll_soon_d')}</p>
-                  <a className="btn btn-primary" href="#nieuwsbrief">{t('nl_title')}</a>
-                </motion.div>
-              )}
-              {!noProducts && list2.length === 0 && <motion.div key="empty" className="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t('no_results')}</motion.div>}
-              {list2.map(p => {
-                const discount = p.compare && p.compare > p.price ? Math.round((1 - p.price / p.compare) * 100) : 0;
-                return (
-                  <motion.article key={p.id} className="product-card" layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }}
-                    whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 320, damping: 28 }}>
-                    <div className="media" onClick={() => openProduct(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') openProduct(p); }} aria-label={pName(p)}>
-                      <WishButton id={p.id} />
-                      {discount > 0 && <span className="tag">−{discount}%</span>}
-                      {/EU|VS/.test(p.warehouse) && p.inStock !== false && <span className="tag fast">{t('fast')}</span>}
-                      {p.inStock === false && <span className="tag" style={{ background: 'var(--danger, #c0392b)', color: '#fff' }}>{t('sold_out')}</span>}
-                      {p.stockLeft ? <span className="tag" style={{ top: 'auto', bottom: 10 }}>{t('low_stock', { n: p.stockLeft })}</span> : null}
-                      <ProductVisual p={p} />
-                    </div>
-                    <div className="body">
-                      <span className="cat">{category(p.category)}</span>
-                      <h3><a href={productPath(p)} onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); openProduct(p); } }} style={{ color: 'inherit', textDecoration: 'none' }}>{pName(p)}</a></h3>
-                      {p.reviews > 0 && <div className="rating"><Stars rating={p.rating} /><span>{p.rating.toLocaleString(locale)} ({p.reviews})</span></div>}
-                      <div className="price-row">
-                        <span className="price">{p.variants?.length && Math.min(...p.variants.map(v => v.price)) !== Math.max(...p.variants.map(v => v.price)) ? t('from_price', { price: money(Math.min(...p.variants.map(v => v.price))) }) : money(p.variants?.length ? p.variants[0].price : p.price)}{!p.variants?.length && p.compare && p.compare > p.price ? <small className="strike">{money(p.compare)}</small> : null}</span>
-                        <MButton className="btn btn-primary btn-sm" disabled={p.inStock === false} onClick={() => { if (p.variants?.length) { openProduct(p); return; } addToCart(p.id); toast(t('added', { name: pName(p) })); }}><Icon name={p.variants?.length ? 'arrow' : 'plus'} size={15} />{p.variants?.length ? t('choose_options') : t('add_to_cart')}</MButton>
-                      </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </AnimatePresence>
-          </motion.div>
+          <div className="grid">
+            {noProducts && (
+              <div className="empty-state soon">
+                <h3>{t('coll_soon_t')}</h3>
+                <p>{t('coll_soon_d')}</p>
+                <a className="btn btn-primary" href="#nieuwsbrief">{t('nl_title')}</a>
+              </div>
+            )}
+            {preview.map(p => <ProductCard key={p.id} p={p} />)}
+          </div>
         </div>
       </section>
 
@@ -203,6 +164,7 @@ function HomeContent() {
           <div className="steps">
             {['s1', 's2', 's3'].map((s, i) => <div className="step reveal" key={s}><div className="num">0{i + 1}</div><h3>{t(s + '_t')}</h3><p>{t(s + '_d')}</p></div>)}
           </div>
+          <div className="section-more"><Link to="/zo-werkt-het" className="btn btn-outline">{t('how_more')}<Icon name="arrow" size={16} /></Link></div>
         </div>
       </section>
 
@@ -228,10 +190,11 @@ function HomeContent() {
             <div><h2>{t('faq_title')}</h2><p style={{ marginInline: 'auto' }} dangerouslySetInnerHTML={{ __html: t('faq_lead', { email: '<a href="mailto:' + escapeHtml(catalog.brand.email) + '">' + escapeHtml(catalog.brand.email) + '</a>' }) }} /></div>
           </div>
           <div className="faq">
-            {list<[string, string][]>('faq').map(([q, a]) => (
+            {list<[string, string][]>('faq').slice(0, 3).map(([q, a]) => (
               <details key={q} className="reveal"><summary>{q}<Icon name="chevron" size={18} /></summary><p>{a}</p></details>
             ))}
           </div>
+          <div className="section-more"><Link to="/faq" className="btn btn-outline">{t('faq_all')}<Icon name="arrow" size={16} /></Link></div>
         </div>
       </section>
 

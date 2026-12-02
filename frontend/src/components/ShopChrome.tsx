@@ -1,7 +1,7 @@
 /* Kop, voet, winkelwagen, productvenster, bestelling volgen en cookiebanner. */
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { trackProduct } from '../lib/analytics';
 import { SHARE } from '../lib/env';
@@ -58,10 +58,22 @@ function Header() {
   const { t, lang, setLang, languages } = useI18n();
   const { customer } = useAuth();
   const { currency, setCurrency, count, money } = useShop();
-  const { openCart, openTrack, query, setQuery } = useShopUI();
+  const { openCart, openTrack } = useShopUI();
   const [menu, setMenu] = useState(false);
+  const [service, setService] = useState(false);
   const navigate = useNavigate();
-  const go = (hash: string) => { setMenu(false); navigate('/'); setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 60); };
+  const { pathname } = useLocation();
+  const SERVICE = ['/verzending', '/retourneren', '/herroeping', '/faq', '/contact'];
+  const inService = SERVICE.includes(pathname);
+  // Menu's sluiten bij paginawissel, Escape of een klik ernaast.
+  useEffect(() => { setMenu(false); setService(false); }, [pathname]);
+  useEffect(() => {
+    if (!service) return;
+    const close = (e: Event) => { if (!(e.target as HTMLElement).closest('.nav-drop')) setService(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setService(false); };
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
+  }, [service]);
 
   return (
     <>
@@ -76,18 +88,23 @@ function Header() {
         <div className="container">
           <button className="icon-btn menu-toggle" aria-label={t('menu')} aria-expanded={menu} onClick={() => setMenu(m => !m)}><Icon name="menu" size={20} /></button>
           <Link to="/" className="logo"><span className="logo-mark">R</span>Rebazz</Link>
-          <nav className={'main-nav' + (menu ? ' open' : '')}>
-            <a href="/#collectie" onClick={e => { e.preventDefault(); go('#collectie'); }}>{t('nav_collection')}</a>
-            <a href="/#werkwijze" onClick={e => { e.preventDefault(); go('#werkwijze'); }}>{t('nav_how')}</a>
-            <a href="/#faq" onClick={e => { e.preventDefault(); go('#faq'); }}>{t('nav_service')}</a>
+          <nav className={'main-nav' + (menu ? ' open' : '')} aria-label="Rebazz">
+            <NavLink to="/collectie">{t('nav_collection')}</NavLink>
+            <NavLink to="/zo-werkt-het">{t('nav_how')}</NavLink>
+            <div className={'nav-drop' + (service ? ' open' : '')}>
+              <button type="button" className={inService ? 'active' : ''} aria-expanded={service} aria-haspopup="true" onClick={() => setService(s => !s)}>{t('nav_service')}<Icon name="chevron" size={14} /></button>
+              <div className="nav-drop-menu">
+                <Link to="/verzending">{t('f_shipping')}</Link>
+                <Link to="/retourneren">{t('f_returns')}</Link>
+                <Link to="/herroeping">{t('f_withdrawal')}</Link>
+                <Link to="/faq">{t('f_faq')}</Link>
+                <Link to="/contact">{t('f_contact')}</Link>
+              </div>
+            </div>
+            <NavLink to="/over-ons">{t('f_about_us')}</NavLink>
             <a href="#" onClick={e => { e.preventDefault(); setMenu(false); openTrack(); }}>{t('nav_track')}</a>
           </nav>
           <div className="header-tools">
-            <div className="search-box">
-              <Icon name="search" size={16} />
-              <input className="input" id="search" type="search" placeholder={t('search_ph')} aria-label={t('search_ph')} value={query}
-                onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') go('#collectie'); }} />
-            </div>
             <select className="select lang-select" id="language" aria-label={t('lang_label')} value={lang} onChange={e => setLang(e.target.value)}>
               {languages.map(l => <option key={l.code} value={l.code}>{l.native}</option>)}
             </select>
@@ -117,8 +134,6 @@ function Footer() {
   const { t, category } = useI18n();
   const { catalog } = useShop();
   const { openTrack } = useShopUI();
-  const navigate = useNavigate();
-  const goHome = (id: string) => { navigate('/'); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 60); };
   const cats = [...new Set(catalog.products.map(p => p.category))].slice(0, 4);
   const b = catalog.brand;
   return (
@@ -132,7 +147,7 @@ function Footer() {
           </div>
           <div>
             <h4>{t('f_shop')}</h4>
-            <ul><li><a href="#collectie" onClick={e => { e.preventDefault(); goHome('collectie'); }}>{t('f_all')}</a></li>{cats.map(c => <li key={c}><a href="#collectie" onClick={e => { e.preventDefault(); goHome('collectie'); }}>{category(c)}</a></li>)}<li><Link to="/over-ons">{t('f_about_us')}</Link></li></ul>
+            <ul><li><Link to="/collectie">{t('f_all')}</Link></li>{cats.map(c => <li key={c}><Link to={'/collectie?cat=' + encodeURIComponent(c)}>{category(c)}</Link></li>)}<li><Link to="/over-ons">{t('f_about_us')}</Link></li></ul>
           </div>
           <div>
             <h4>{t('f_service')}</h4>
