@@ -132,33 +132,33 @@ function Footer() {
           </div>
           <div>
             <h4>{t('f_shop')}</h4>
-            <ul><li><a href="#collectie" onClick={e => { e.preventDefault(); goHome('collectie'); }}>{t('f_all')}</a></li>{cats.map(c => <li key={c}><a href="#collectie" onClick={e => { e.preventDefault(); goHome('collectie'); }}>{category(c)}</a></li>)}</ul>
+            <ul><li><a href="#collectie" onClick={e => { e.preventDefault(); goHome('collectie'); }}>{t('f_all')}</a></li>{cats.map(c => <li key={c}><a href="#collectie" onClick={e => { e.preventDefault(); goHome('collectie'); }}>{category(c)}</a></li>)}<li><Link to="/over-ons">{t('f_about_us')}</Link></li></ul>
           </div>
           <div>
             <h4>{t('f_service')}</h4>
             <ul>
               <li><a href="#" onClick={e => { e.preventDefault(); openTrack(); }}>{t('nav_track')}</a></li>
-              <li><Link to="/juridisch#verzending">{t('f_shipping')}</Link></li>
-              <li><Link to="/juridisch#retour">{t('f_returns')}</Link></li>
-              <li><a href="#faq" onClick={e => { e.preventDefault(); goHome('faq'); }}>{t('f_faq')}</a></li>
+              <li><Link to="/verzending">{t('f_shipping')}</Link></li>
+              <li><Link to="/retourneren">{t('f_returns')}</Link></li>
+              <li><Link to="/herroeping">{t('f_withdrawal')}</Link></li>
+              <li><Link to="/faq">{t('f_faq')}</Link></li>
+              <li><Link to="/contact">{t('f_contact')}</Link></li>
             </ul>
           </div>
           <div>
             <h4>{t('f_legal')}</h4>
             <ul>
-              <li><Link to="/juridisch#voorwaarden">{t('f_terms')}</Link></li>
-              <li><Link to="/juridisch#privacy">{t('f_privacy')}</Link></li>
-              <li><Link to="/juridisch#cookies">{t('f_cookies')}</Link></li>
+              <li><Link to="/voorwaarden">{t('f_terms')}</Link></li>
+              <li><Link to="/privacy">{t('f_privacy')}</Link></li>
+              <li><Link to="/cookies">{t('f_cookies')}</Link></li>
               <li><a href="#cookie-instellingen" onClick={e => { e.preventDefault(); openCookieSettings(); }}>{t('ck_prefs')}</a></li>
-              <li><Link to="/juridisch#herroeping">{t('f_withdrawal')}</Link></li>
               <li><Link to="/privacy-verzoek">{t('f_mydata')}</Link></li>
-              <li><Link to="/juridisch#contact">{t('f_contact')}</Link></li>
             </ul>
           </div>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} {b.company}. {t('rights')}</span>
-          <span>KvK {b.kvk} · VAT {b.btw}</span>
+          <span>{[b.kvk && 'KvK ' + b.kvk, b.btw && 'VAT ' + b.btw].filter(Boolean).join(' · ')}</span>
         </div>
       </div>
     </footer>
@@ -415,7 +415,7 @@ function CookieBanner() {
       {show && (
         <motion.div className="cookie" role="dialog" aria-label={t('ck_title')} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>
           <h4>{t('ck_title')}</h4>
-          <p dangerouslySetInnerHTML={{ __html: t('ck_text').replace('juridisch.html', '/juridisch') }} />
+          <p dangerouslySetInnerHTML={{ __html: t('ck_text') }} />
           {prefs && (
             <div className="cookie-prefs">
               <label><span>{t('ck_func')}</span><span className="switch"><input type="checkbox" checked disabled /><span /></span></label>

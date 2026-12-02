@@ -93,3 +93,49 @@
     .simple-header .container { display: flex; align-items: center; height: 72px; }
     @media (max-width: 560px) { .confirm { margin: 24px auto; padding: 32px 20px; } .confirm h1 { font-size: 28px; } }
   
+/* ---- Informatie- en juridische pagina's (pages/InfoPage.tsx) ---- */
+.info-wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; padding-block: 48px 24px; align-items: start; }
+.info-nav { position: sticky; top: 96px; display: grid; gap: 22px; }
+.info-nav h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 8px 12px; }
+.info-nav a { display: block; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 14.5px; color: var(--ink-2); }
+.info-nav a:hover { background: var(--surface-2); color: var(--ink); }
+.info-nav a.active { background: var(--surface-2); color: var(--ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--gold); }
+[dir="rtl"] .info-nav a.active { box-shadow: inset -2px 0 0 var(--gold); }
+.info-doc { max-width: 760px; min-width: 0; }
+.info-doc header { padding-bottom: 24px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.info-doc h1 { font-family: var(--serif); font-weight: 500; font-size: 42px; line-height: 1.15; letter-spacing: -.01em; }
+.info-lead { color: var(--ink-2); font-size: 18px; line-height: 1.55; margin-top: 12px; }
+.info-updated { color: var(--muted); font-size: 13px; margin-top: 12px; }
+.info-doc section { padding: 26px 0 0; }
+.info-doc h2 { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
+.info-doc p, .info-doc li { color: var(--ink-2); font-size: 15.5px; line-height: 1.75; overflow-wrap: anywhere; }
+.info-doc p + p { margin-top: 12px; }
+.info-doc ul { margin: 8px 0 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.info-doc a { color: var(--ink); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.info-doc .btn { margin-top: 4px; text-decoration: none; }
+.info-doc .btn-primary { color: var(--surface); }
+.info-doc .table-scroll { overflow-x: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.info-doc table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.info-doc th, .info-doc td { text-align: start; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.info-doc tr:last-child td { border-bottom: 0; }
+.info-doc th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; background: var(--surface-2); white-space: nowrap; }
+.info-doc code { font-size: 12.5px; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.info-doc .faq { margin-top: 18px; }
+.info-doc .form-box { margin-top: 8px; }
+.info-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+.info-facts > div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.info-facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+.info-facts dd { margin: 0; font-size: 15.5px; color: var(--ink); overflow-wrap: anywhere; }
+.info-help { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.info-help strong { display: block; font-size: 15px; }
+.info-help span { color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) {
+  .info-wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block-start: 28px; }
+  .info-nav { position: static; order: 2; grid-template-columns: 1fr 1fr; gap: 16px 12px; padding-top: 24px; border-top: 1px solid var(--line); } /* op mobiel eerst de tekst, daarna het menu */
+  .info-nav h2 { margin-inline-start: 0; }
+  .info-nav a { padding-inline: 0; }
+  .info-nav a.active { box-shadow: none; text-decoration: underline; text-decoration-color: var(--gold); }
+  .info-doc h1 { font-size: 32px; }
+  .info-lead { font-size: 16.5px; }
+}
+@media (max-width: 520px) { .info-facts { grid-template-columns: minmax(0, 1fr); } .info-nav { grid-template-columns: 1fr; } }

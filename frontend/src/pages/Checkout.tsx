@@ -115,7 +115,7 @@ export default function Checkout() {
               <div className="pay-icons" style={{ margin: '0 0 16px' }}>{(PAY_BY_COUNTRY[country] ?? []).concat(['VISA', 'Mastercard', 'AMEX', 'Apple Pay', 'Google Pay', 'PayPal', 'Klarna']).map(p => <span key={p}>{p}</span>)}</div>
               <div className="notice"><Icon name="info" size={16} /><span>{t('co_redirect')}</span></div>
               <div className="stack" style={{ marginTop: 18 }}>
-                <label className="check"><input type="checkbox" id="terms" checked={terms} onChange={e => { setTerms(e.target.checked); if (e.target.checked) setTermsErr(false); }} /> <span dangerouslySetInnerHTML={{ __html: t('co_terms').split('juridisch.html').join('/juridisch') }} /></label>
+                <label className="check"><input type="checkbox" id="terms" checked={terms} onChange={e => { setTerms(e.target.checked); if (e.target.checked) setTermsErr(false); }} /> <span dangerouslySetInnerHTML={{ __html: t('co_terms') }} /></label>
                 <AnimatePresence>
                   {termsErr && <motion.span className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{t('co_terms_err')}</motion.span>}
                   {error && <motion.span className="error-text" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{error}</motion.span>}

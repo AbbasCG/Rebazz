@@ -4,5 +4,5 @@ Disallow: /checkout
 Disallow: /bedankt
 Disallow: /api/
 
-Sitemap: https://rebazz.nl/sitemap.xml
-# Productfeed voor advertentieplatforms: https://rebazz.nl/feeds/google.xml
+Sitemap: https://rebazz.com/sitemap.xml
+# Productfeed voor advertentieplatforms: https://rebazz.com/feeds/google.xml
