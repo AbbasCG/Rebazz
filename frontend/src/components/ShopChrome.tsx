@@ -14,6 +14,7 @@ import type { Product, TrackedOrder } from '../lib/types';
 import { useAuth } from '../lib/auth';
 import { ReturnPanel } from './ReturnPanel';
 import WishButton from './WishButton';
+import StockAlertForm from './StockAlertForm';
 import { Icon, MButton, Overlay, ProductVisual, Stars, ThemeToggle, useToast } from './ui';
 
 interface ShopUI { openProduct: (p: Product) => void; openCart: () => void; openTrack: () => void; query: string; setQuery: (q: string) => void }
@@ -439,6 +440,7 @@ export function ProductDetail({ p, onAdded }: { p: Product; onAdded: () => void 
             ))}
             {variants.length > 0 && !variant && <p className="badge warn plain" role="status" style={{ height: 'auto', padding: '8px 12px', whiteSpace: 'normal', alignSelf: 'flex-start' }}>{t('co_variant')}</p>}
             {soldOut && <p className="badge danger plain" role="status" style={{ height: 'auto', padding: '8px 12px', whiteSpace: 'normal', alignSelf: 'flex-start' }}>{t('sold_out')}</p>}
+            {soldOut && <StockAlertForm productId={p.id} variantId={variant?.id} />}
             {left ? <p className="badge warn plain" role="status" style={{ height: 'auto', padding: '8px 12px', whiteSpace: 'normal', alignSelf: 'flex-start' }}>{t('low_stock', { n: left })}</p> : null}
             <p>{pDesc(p)}</p>
             <ul className="features">{pFeatures(p).map(f => <li key={f}><Icon name="check" size={16} />{f}</li>)}</ul>

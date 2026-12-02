@@ -91,6 +91,12 @@ Artisan::command('shop:review-requests', function (\App\Services\ReviewService $
 })->purpose('Nodig klanten uit om hun afgeleverde bestelling te beoordelen');
 Schedule::command('shop:review-requests')->dailyAt('10:00')->withoutOverlapping();
 
+/* "Mail mij als het weer op voorraad is": eenmalige melding zodra het product weer leverbaar is. */
+Artisan::command('shop:stock-alerts', function (\App\Services\StockAlertService $alerts) {
+    $this->info('Voorraadmeldingen verstuurd: '.$alerts->sendDue());
+})->purpose('Mail klanten die om een melding vroegen zodra een uitverkocht product weer leverbaar is');
+Schedule::command('shop:stock-alerts')->everyFifteenMinutes()->withoutOverlapping();
+
 /* Noodgeval: tweestapsverificatie van een medewerker uitzetten (telefoon kwijt en geen herstelcodes). Alleen met toegang tot de server. */
 Artisan::command('staff:reset-2fa {email}', function (\App\Services\TwoFactorService $tf, string $email) {
     $u = \App\Models\User::whereRaw('lower(email) = ?', [strtolower($email)])->first();

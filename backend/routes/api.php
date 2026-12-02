@@ -27,6 +27,7 @@ Route::post('/returns', [ReturnController::class, 'store'])->middleware('throttl
 Route::get('/products/{product}/reviews', [ReviewController::class, 'index'])->middleware('throttle:120,1,reviews');
 Route::get('/reviews/order', [ReviewController::class, 'order'])->middleware('throttle:30,1,review-order');
 Route::post('/reviews', [ReviewController::class, 'store'])->middleware('throttle:10,10,review-store');
+Route::post('/stock-alerts', [\App\Http\Controllers\StockAlertController::class, 'store'])->middleware('throttle:10,10,stock-alerts');
 Route::get('/returns/{return}/credit-note', [DocumentController::class, 'returnCreditNote'])->middleware(['signed', 'throttle:30,1,returncn'])->name('returns.credit-note');
 // AVG: privacyverzoek (inzage/wissen) met verificatie via een tijdelijke link per e-mail; afmelden voor de nieuwsbrief.
 Route::post('/privacy/request', [PrivacyController::class, 'request'])->middleware('throttle:10,60,privacy-request');

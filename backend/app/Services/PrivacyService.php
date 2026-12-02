@@ -105,6 +105,7 @@ class PrivacyService
             $result['newsletter_deleted'] = NewsletterSubscriber::whereRaw('lower(email) = ?', [$email])->delete() > 0;
             \App\Models\AbandonedCart::where('email', $email)->delete();
             \App\Models\NewsletterDelivery::where('email', $email)->delete();
+            \App\Models\StockAlert::where('email', $email)->delete();
             foreach ($this->ordersFor($email)->with('returns')->get() as $order) {
                 if ($order->anonymized_at) {
                     continue;
@@ -158,6 +159,7 @@ class PrivacyService
         $requests = PrivacyRequest::where('requested_at', '<', now()->subYears(3))->delete();
         // Klantaccounts: verlopen inlogcodes opruimen en accounts die 3 jaar niet zijn gebruikt verwijderen (opslagbeperking).
         \App\Models\LoginCode::where('expires_at', '<', now()->subDay())->delete();
+        app(StockAlertService::class)->prune();
         app(MarketingService::class)->prune();
         app(AnalyticsService::class)->prune();
         \App\Models\AdminAuditLog::where('created_at', '<', now()->subMonths(12))->delete();
