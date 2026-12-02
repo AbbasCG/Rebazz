@@ -15,7 +15,7 @@ class SitemapController extends Controller
         $urls = [
             ['loc' => $origin.'/', 'freq' => 'weekly', 'prio' => '1.0', 'mod' => null],
         ];
-        foreach (['over-ons' => '0.5', 'contact' => '0.5', 'faq' => '0.5', 'verzending' => '0.4', 'retourneren' => '0.4', 'herroeping' => '0.3', 'voorwaarden' => '0.3', 'privacy' => '0.3', 'cookies' => '0.3'] as $slug => $prio) {
+        foreach (['collectie' => '0.9', 'zo-werkt-het' => '0.6', 'over-ons' => '0.5', 'contact' => '0.5', 'faq' => '0.5', 'verzending' => '0.4', 'retourneren' => '0.4', 'herroeping' => '0.3', 'voorwaarden' => '0.3', 'privacy' => '0.3', 'cookies' => '0.3'] as $slug => $prio) {
             $urls[] = ['loc' => $origin.'/'.$slug, 'freq' => 'yearly', 'prio' => $prio, 'mod' => null];
         }
         foreach (Product::active()->orderBy('created_at')->orderBy('id')->get() as $p) {
