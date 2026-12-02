@@ -22,7 +22,8 @@ export const useShopUI = () => useContext(UICtx);
 
 const spring = { type: 'spring' as const, stiffness: 380, damping: 36 };
 
-export default function ShopChrome({ children }: { children: ReactNode }) {
+/** compact: slanke voet (voor schermen die precies het scherm moeten vullen, zoals inloggen). */
+export default function ShopChrome({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   const navigate = useNavigate();
   const [cartOpen, setCartOpen] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
@@ -42,9 +43,11 @@ export default function ShopChrome({ children }: { children: ReactNode }) {
 
   return (
     <UICtx.Provider value={{ openProduct: (p: Product) => navigate(productPath(p)), openCart: () => setCartOpen(true), openTrack: () => setTrackOpen(true), query, setQuery }}>
-      <Header />
-      <main>{children}</main>
-      <Footer />
+      <div className="shop-shell">
+        <Header />
+        <main>{children}</main>
+        <Footer compact={compact} />
+      </div>
       <Overlay open={cartOpen || trackOpen} onClose={closeAll} />
       <AnimatePresence>{cartOpen && <CartDrawer key="cart" onClose={() => setCartOpen(false)} />}</AnimatePresence>
       <AnimatePresence>{trackOpen && <TrackModal key="track" onClose={() => setTrackOpen(false)} />}</AnimatePresence>
@@ -128,12 +131,27 @@ function Header() {
 }
 
 /* ---------- Voet ---------- */
-function Footer() {
+function Footer({ compact = false }: { compact?: boolean }) {
   const { t, category } = useI18n();
   const { catalog } = useShop();
   const { openTrack } = useShopUI();
   const cats = [...new Set(catalog.products.map(p => p.category))].slice(0, 4);
   const b = catalog.brand;
+  if (compact) {
+    return (
+      <footer className="site-footer compact">
+        <div className="container footer-compact">
+          <span>© {new Date().getFullYear()} {b.company}</span>
+          <nav aria-label="Juridisch">
+            <Link to="/voorwaarden">{t('f_terms')}</Link>
+            <Link to="/privacy">{t('f_privacy')}</Link>
+            <Link to="/cookies">{t('f_cookies')}</Link>
+            <Link to="/contact">{t('f_contact')}</Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
   return (
     <footer className="site-footer">
       <div className="container">

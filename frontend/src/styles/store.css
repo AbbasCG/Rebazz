@@ -349,3 +349,21 @@ section { scroll-margin-top: 90px; }
   .main-nav a, .main-nav .nav-drop > button { font-size: 15px; }
 }
 @media (max-width: 520px) { .how-links { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Pagina vult minstens het scherm; de voet staat onderaan ---- */
+.shop-shell { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.shop-shell > main { flex: 1; }
+.shop-shell > .site-footer { margin-top: 0; }
+
+/* ---- Inloggen bij Mijn account ---- */
+main:has(> .account-login-wrap) { display: flex; flex-direction: column; }
+.account-login-wrap { flex: 1; display: grid; place-items: center; padding: 40px 20px; }
+.account-login { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 40px 36px; box-shadow: var(--shadow); display: grid; gap: 4px; }
+.account-login .logo-mark { margin-bottom: 14px; }
+.account-login h1 { font-family: var(--serif); font-weight: 500; font-size: 32px; line-height: 1.15; }
+[dir="rtl"] .account-login h1 { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', serif; font-weight: 600; }
+.account-login > p.muted { margin: 6px 0 20px; font-size: 14.5px; line-height: 1.6; }
+@media (max-width: 520px) { .account-login { padding: 28px 22px; border-radius: 20px; } .account-login-wrap { padding: 24px 16px; } }
+.site-footer.compact { padding: 18px 0; margin-top: 0; font-size: 13px; }
+.footer-compact { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; color: var(--muted); }
+.footer-compact nav { display: flex; gap: 6px 20px; flex-wrap: wrap; }
