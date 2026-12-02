@@ -2,7 +2,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import ShopChrome, { useShopUI } from '../components/ShopChrome';
 import { Icon, MButton, ProductVisual, Stars, useToast } from '../components/ui';
@@ -27,6 +27,14 @@ function HomeContent() {
   const toast = useToast();
   const [email, setEmail] = useState('');
   const scope = useRef<HTMLDivElement>(null);
+  const { hash } = useLocation();
+
+  // Links als /#nieuwsbrief vanaf een andere pagina: na het laden naar het onderdeel scrollen.
+  useEffect(() => {
+    if (!hash) return;
+    const timer = setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }), 200);
+    return () => clearTimeout(timer);
+  }, [hash]);
 
   // Terug van de link in de bevestigingsmail van de nieuwsbrief (?newsletter=confirmed).
   useEffect(() => {
