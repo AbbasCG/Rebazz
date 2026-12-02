@@ -14,8 +14,8 @@ import type { AccountOrder, AccountOrderDetail, TrackedOrder } from '../lib/type
 export default function Account() {
   const { customer, ready } = useAuth();
   return (
-    <ShopChrome>
-      <div className="container" style={{ maxWidth: 780, padding: '40px 20px 80px' }}>
+    <ShopChrome compact>
+      <div className={customer ? 'container' : 'account-login-wrap'} style={customer ? { maxWidth: 780, padding: '40px 20px 80px' } : undefined}>
         {!ready ? null : customer ? <Dashboard /> : <Login />}
       </div>
     </ShopChrome>
@@ -48,9 +48,10 @@ function Login() {
   };
 
   return (
-    <>
-      <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 500, fontSize: 34 }}>{t('acc_title')}</h1>
-      <p className="muted" style={{ margin: '10px 0 22px' }}>{t('acc_login_lead')}</p>
+    <div className="account-login">
+      <span className="logo-mark" aria-hidden="true">R</span>
+      <h1>{t('acc_title')}</h1>
+      <p className="muted">{t('acc_login_lead')}</p>
       {step === 'email' ? (
         <form onSubmit={send} style={{ display: 'grid', gap: 12 }}>
           <input className="input" type="email" required autoComplete="email" placeholder="E-mail" aria-label="E-mail" value={email} onChange={e => setEmail(e.target.value)} />
@@ -69,7 +70,7 @@ function Login() {
           </div>
         </form>
       )}
-    </>
+    </div>
   );
 }
 
