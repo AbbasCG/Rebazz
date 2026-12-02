@@ -93,6 +93,14 @@ HTML);
         $this->get('/juridisch')->assertOk()->assertSee('Standaard beschrijving', false);
     }
 
+    public function test_static_pages_get_their_own_title_and_canonical_in_the_first_html(): void
+    {
+        $html = $this->get('/collectie')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>Onze collectie — Rebazz</title>', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="https://rebazz.test/collectie" />', $html);
+        $this->assertStringContainsString('<title>Privacyverklaring — Rebazz</title>', $this->get('/privacy')->getContent());
+    }
+
     public function test_sitemap_lists_active_products_only(): void
     {
         $res = $this->get('/sitemap.xml')->assertOk();

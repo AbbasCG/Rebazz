@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import NewsletterInline from '../components/NewsletterInline';
 import ProductCard from '../components/ProductCard';
 import ShopChrome, { useShopUI } from '../components/ShopChrome';
 import { Icon, MButton, ProductVisual, Stars, useToast } from '../components/ui';
@@ -55,52 +56,31 @@ function HomeContent() {
   const hero = products.slice(0, 2);
   const titleWords = t('hero_title').split(/(<em>.*?<\/em>|\s+)/).filter(s => s && !/^\s+$/.test(s));
 
-  /* ---------- GSAP: introductie en scroll-onthulling (los van de producten, loopt één keer) ---------- */
+  /* ---------- Intro en scroll-onthulling: rustig en kort (één beweging per onderdeel), los van de producten ---------- */
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.hero .eyebrow', { y: 12, opacity: 0, duration: 0.5 })
-        .from('.hero h1 .w', { yPercent: 60, opacity: 0, rotateX: -50, transformOrigin: '50% 100%', stagger: 0.05, duration: 0.7 }, '-=0.25')
-        .from('.hero .lead, .hero-cta, .hero-stats', { y: 16, opacity: 0, stagger: 0.08, duration: 0.55 }, '-=0.45')
-        .from('.hero-badge', { scale: 0.8, opacity: 0, duration: 0.4 }, '-=0.3');
-
-      gsap.to('.hero-glow', { xPercent: 12, yPercent: 10, scale: 1.08, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+      tl.from('.hero .eyebrow', { y: 8, opacity: 0, duration: 0.4 })
+        .from('.hero h1 .w', { y: 14, opacity: 0, stagger: 0.04, duration: 0.5 }, '-=0.2')
+        .from('.hero .lead, .hero-cta, .hero-stats, .hero-panel', { y: 10, opacity: 0, stagger: 0.06, duration: 0.45 }, '-=0.35');
 
       ScrollTrigger.batch('.reveal', {
-        start: 'top 88%',
+        start: 'top 90%',
         once: true,
-        onEnter: els => gsap.fromTo(els, { y: 28, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.6, ease: 'power2.out', overwrite: true })
+        onEnter: els => gsap.fromTo(els, { y: 12, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.06, duration: 0.4, ease: 'power2.out', overwrite: true })
       });
     });
     return () => mm.revert();
   }, { scope });
 
-  /* De kaarten in de hero komen pas binnen als de producten geladen zijn; dit blok loopt opnieuw als dat aantal verandert. */
+  /* De kaarten in de hero komen pas binnen als de producten geladen zijn. */
   useGSAP(() => {
     if (hero.length === 0) return;
     const mm = gsap.matchMedia();
-    mm.add({ motionOk: '(prefers-reduced-motion: no-preference)', fine: '(pointer: fine)' }, ctx => {
-      const { motionOk, fine } = ctx.conditions as { motionOk: boolean; fine: boolean };
-      if (!motionOk) return;
-      gsap.from('.hero-card', { y: 50, opacity: 0, rotateY: (i: number) => (i ? -18 : 18), rotateX: 10, stagger: 0.12, duration: 0.9, ease: 'power3.out' });
-      if (fine) {
-        const visual = document.querySelector<HTMLElement>('.hero-visual');
-        const cards = gsap.utils.toArray<HTMLElement>('.hero-card');
-        if (visual && cards.length) {
-          const setters = cards.map(c => ({ rx: gsap.quickTo(c, 'rotationX', { duration: 0.5, ease: 'power3' }), ry: gsap.quickTo(c, 'rotationY', { duration: 0.5, ease: 'power3' }) }));
-          const onMove = (e: PointerEvent) => {
-            const r = visual.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            setters.forEach((s, i) => { s.ry(x * (i ? 16 : 22)); s.rx(-y * (i ? 12 : 16)); });
-          };
-          const onLeave = () => setters.forEach(s => { s.rx(0); s.ry(0); });
-          visual.addEventListener('pointermove', onMove);
-          visual.addEventListener('pointerleave', onLeave);
-          return () => { visual.removeEventListener('pointermove', onMove); visual.removeEventListener('pointerleave', onLeave); };
-        }
-      }
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.hero-card', { y: 20, opacity: 0, stagger: 0.1, duration: 0.5, ease: 'power2.out' });
+      gsap.from('.hero-badge', { opacity: 0, duration: 0.4, delay: 0.3 });
     });
     return () => mm.revert();
   }, { scope, dependencies: [hero.length] });
@@ -117,7 +97,7 @@ function HomeContent() {
         <div className="container">
           <div>
             <span className="eyebrow">{t('hero_eyebrow')}</span>
-            <h1 style={{ perspective: 600 }}>
+            <h1>
               {titleWords.map((w, i) => <span key={i}><span className="w" dangerouslySetInnerHTML={{ __html: w }} />{' '}</span>)}
             </h1>
             <p className="lead">{t('hero_lead')}</p>
@@ -132,16 +112,27 @@ function HomeContent() {
             </div>
           </div>
           <div>
-            <div className="hero-glow" aria-hidden="true" />
-            <div className="hero-visual">
-              {hero.map(p => (
-                <button key={p.id} className="hero-card" style={{ cursor: 'pointer', border: 0, textAlign: 'start', font: 'inherit', color: 'inherit' }} onClick={() => openProduct(p)}>
-                  <ProductVisual p={p} />
-                  <div className="meta"><b>{pName(p)}</b><span>{money(p.price)}</span></div>
-                </button>
-              ))}
-              <div className="hero-badge"><div className="ic"><Icon name="truck" size={18} /></div><div><b>{t('hero_badge_t')}</b><br /><span className="muted">{t('hero_badge_d')}</span></div></div>
-            </div>
+            {!loaded ? <div className="hero-visual" aria-hidden="true" /> : hero.length === 0 ? (
+              <div className="hero-panel">
+                <span className="eyebrow">{t('coll_soon_t')}</span>
+                <h2>{t('nl_title')}</h2>
+                <p>{t('coll_soon_d')}</p>
+                <NewsletterInline />
+              </div>
+            ) : (
+              <>
+                <div className="hero-glow" aria-hidden="true" />
+                <div className="hero-visual">
+                  {hero.map(p => (
+                    <button key={p.id} className="hero-card" style={{ cursor: 'pointer', border: 0, textAlign: 'start', font: 'inherit', color: 'inherit' }} onClick={() => openProduct(p)}>
+                      <ProductVisual p={p} />
+                      <div className="meta"><b>{pName(p)}</b><span>{money(p.price)}</span></div>
+                    </button>
+                  ))}
+                  <div className="hero-badge"><div className="ic"><Icon name="truck" size={18} /></div><div><b>{t('hero_badge_t')}</b><br /><span className="muted">{t('hero_badge_d')}</span></div></div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>

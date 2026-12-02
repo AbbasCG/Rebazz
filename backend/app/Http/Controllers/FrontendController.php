@@ -13,6 +13,21 @@ use Illuminate\Support\Str;
  */
 class FrontendController extends Controller
 {
+    /** Titel en omschrijving (Nederlands) van de vaste pagina's; de app zet daarna per taal dezelfde waarden via JavaScript. */
+    private const PAGES = [
+        'collectie' => ['Onze collectie', 'Bekijk alle producten van Rebazz: zorgvuldig geselecteerd, met duidelijke prijzen inclusief btw en 30 dagen bedenktijd.'],
+        'zo-werkt-het' => ['Zo werkt het', 'Van bestelling tot aflevering: veilig betalen, zorgvuldige verwerking en een trackingcode per e-mail.'],
+        'over-ons' => ['Over Rebazz', 'Rebazz is een Nederlandse webwinkel met zorgvuldig geselecteerde producten en een duidelijke belofte aan de klant.'],
+        'contact' => ['Contact en bedrijfsgegevens', 'Contactgegevens en bedrijfsgegevens van Rebazz. Wij reageren op werkdagen binnen 24 uur.'],
+        'faq' => ['Veelgestelde vragen', 'Antwoorden op veelgestelde vragen over bestellen, verzenden en retourneren bij Rebazz.'],
+        'verzending' => ['Verzending en levertijden', 'Verzendkosten en levertijden per regio bij Rebazz.'],
+        'retourneren' => ['Retourneren en terugbetalen', 'Retourneren en terugbetalen bij Rebazz: 30 dagen bedenktijd.'],
+        'herroeping' => ['Herroepen', 'Uw bestelling herroepen bij Rebazz kan 30 dagen lang zonder opgave van reden.'],
+        'voorwaarden' => ['Algemene voorwaarden', 'De algemene voorwaarden van Rebazz.'],
+        'privacy' => ['Privacyverklaring', 'Zo gaat Rebazz om met uw persoonsgegevens en dit zijn uw rechten.'],
+        'cookies' => ['Cookieverklaring', 'Welke gegevens Rebazz op uw apparaat bewaart, waarvoor en hoe u uw keuze wijzigt.'],
+    ];
+
     public function __invoke(Request $request)
     {
         $index = public_path('app/index.html');
@@ -31,6 +46,10 @@ class FrontendController extends Controller
             }
         } elseif ($path === '') {
             $html = $this->injectHome($html);
+        } elseif (isset(self::PAGES[$path])) {
+            [$title, $description] = self::PAGES[$path];
+            $url = $this->origin().'/'.$path;
+            $html = $this->setHead($html, ['title' => $title.' — Rebazz', 'description' => $description, 'canonical' => $url, 'url' => $url]);
         }
 
         return response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-cache']);

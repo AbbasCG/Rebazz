@@ -1,6 +1,6 @@
 /* Kop, voet, winkelwagen, productvenster, bestelling volgen en cookiebanner. */
 import { AnimatePresence, motion } from 'motion/react';
-import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { trackProduct } from '../lib/analytics';
@@ -22,6 +22,33 @@ export const useShopUI = () => useContext(UICtx);
 
 const spring = { type: 'spring' as const, stiffness: 380, damping: 36 };
 
+/** Zet de focus in een dialoog, houdt Tab binnen de dialoog en geeft de focus terug aan het element dat hem opende (WCAG 2.4.3). */
+function useDialogFocus(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const focusables = () => Array.from(el.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')).filter(n => n.offsetParent !== null);
+    (focusables()[0] ?? el).focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const f = focusables();
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    el.addEventListener('keydown', onKey);
+    return () => { el.removeEventListener('keydown', onKey); opener?.focus?.(); };
+  }, [ref]);
+}
+
+/** Eerste focusbare element op elke pagina: toetsenbordgebruikers slaan zo de kop over (WCAG 2.4.1). */
+function SkipLink() {
+  const { t } = useI18n();
+  return <a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>{t('skip_link')}</a>;
+}
+
 /** compact: slanke voet (voor schermen die precies het scherm moeten vullen, zoals inloggen). */
 export default function ShopChrome({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   const navigate = useNavigate();
@@ -34,9 +61,10 @@ export default function ShopChrome({ children, compact = false }: { children: Re
   useEffect(() => {
     const anyOpen = cartOpen || trackOpen;
     document.body.style.overflow = anyOpen ? 'hidden' : '';
+    document.querySelector('.shop-shell')?.toggleAttribute('inert', anyOpen); // achter een geopende dialoog is de pagina niet bedienbaar
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setCartOpen(false); setTrackOpen(false); } };
     window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; document.querySelector('.shop-shell')?.removeAttribute('inert'); };
   }, [cartOpen, trackOpen]);
 
   const closeAll = () => { setCartOpen(false); setTrackOpen(false); };
@@ -44,8 +72,9 @@ export default function ShopChrome({ children, compact = false }: { children: Re
   return (
     <UICtx.Provider value={{ openProduct: (p: Product) => navigate(productPath(p)), openCart: () => setCartOpen(true), openTrack: () => setTrackOpen(true), query, setQuery }}>
       <div className="shop-shell">
+        <SkipLink />
         <Header />
-        <main>{children}</main>
+        <main id="main" tabIndex={-1}>{children}</main>
         <Footer compact={compact} />
       </div>
       <Overlay open={cartOpen || trackOpen} onClose={closeAll} />
@@ -64,11 +93,15 @@ function Header() {
   const { openCart, openTrack } = useShopUI();
   const [menu, setMenu] = useState(false);
   const [service, setService] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [term, setTerm] = useState('');
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const SERVICE = ['/verzending', '/retourneren', '/herroeping', '/faq', '/contact'];
   const inService = SERVICE.includes(pathname);
   // Menu's sluiten bij paginawissel, Escape of een klik ernaast.
-  useEffect(() => { setMenu(false); setService(false); }, [pathname]);
+  useEffect(() => { setMenu(false); setService(false); setSearchOpen(false); }, [pathname]);
+  const search = (e: FormEvent) => { e.preventDefault(); navigate('/collectie' + (term.trim() ? '?q=' + encodeURIComponent(term.trim()) : '')); };
   useEffect(() => {
     if (!service) return;
     const close = (e: Event) => { if (!(e.target as HTMLElement).closest('.nav-drop')) setService(false); };
@@ -104,9 +137,11 @@ function Header() {
               </div>
             </div>
             <NavLink to="/over-ons">{t('f_about_us')}</NavLink>
-            <a href="#" onClick={e => { e.preventDefault(); setMenu(false); openTrack(); }}>{t('nav_track')}</a>
+            <button type="button" className="nav-link-btn" aria-haspopup="dialog" onClick={() => { setMenu(false); openTrack(); }}>{t('nav_track')}</button>
+            <div className="nav-theme"><ThemeToggle label={t('theme')} /><span>{t('theme')}</span></div>
           </nav>
           <div className="header-tools">
+            <button className="icon-btn" type="button" aria-label={t('search_open')} aria-expanded={searchOpen} onClick={() => setSearchOpen(s => !s)}><Icon name="search" size={20} /></button>
             <select className="select lang-select" id="language" aria-label={t('lang_label')} value={lang} onChange={e => setLang(e.target.value)}>
               {languages.map(l => <option key={l.code} value={l.code}>{l.native}</option>)}
             </select>
@@ -126,6 +161,17 @@ function Header() {
           </div>
         </div>
       </header>
+      {searchOpen && (
+        <div className="search-panel">
+          <div className="container">
+            <form role="search" onSubmit={search}>
+              <Icon name="search" size={18} />
+              <input className="input" type="search" autoFocus placeholder={t('search_ph')} aria-label={t('search_ph')} value={term} onChange={e => setTerm(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }} />
+              <button className="btn btn-primary" type="submit">{t('search_go')}</button>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -142,7 +188,7 @@ function Footer({ compact = false }: { compact?: boolean }) {
       <footer className="site-footer compact">
         <div className="container footer-compact">
           <span>© {new Date().getFullYear()} {b.company}</span>
-          <nav aria-label="Juridisch">
+          <nav aria-label={t('f_legal')}>
             <Link to="/voorwaarden">{t('f_terms')}</Link>
             <Link to="/privacy">{t('f_privacy')}</Link>
             <Link to="/cookies">{t('f_cookies')}</Link>
@@ -168,7 +214,7 @@ function Footer({ compact = false }: { compact?: boolean }) {
           <div>
             <h4>{t('f_service')}</h4>
             <ul>
-              <li><a href="#" onClick={e => { e.preventDefault(); openTrack(); }}>{t('nav_track')}</a></li>
+              <li><button type="button" className="link-btn" aria-haspopup="dialog" onClick={openTrack}>{t('nav_track')}</button></li>
               <li><Link to="/verzending">{t('f_shipping')}</Link></li>
               <li><Link to="/retourneren">{t('f_returns')}</Link></li>
               <li><Link to="/herroeping">{t('f_withdrawal')}</Link></li>
@@ -204,8 +250,10 @@ function CartDrawer({ onClose }: { onClose: () => void }) {
   const q = quote(catalog.products, catalog.zones, cart, country);
   const zone = zoneFor(catalog.zones, country) ?? catalog.zones[catalog.zones.length - 1];
   const remaining = q ? Math.max(0, zone.freeFrom - q.subtotal) : 0;
+  const dlg = useRef<HTMLElement>(null);
+  useDialogFocus(dlg);
   return (
-    <motion.aside className="drawer react" aria-label={t('cart_title')} role="dialog" aria-modal="true"
+    <motion.aside ref={dlg} tabIndex={-1} className="drawer react" aria-label={t('cart_title')} role="dialog" aria-modal="true"
       initial={{ x: rtl ? '-100%' : '100%' }} animate={{ x: 0 }} exit={{ x: rtl ? '-100%' : '100%' }} transition={spring}>
       <div className="drawer-head"><h3>{t('cart_title')}</h3><button className="icon-btn" onClick={onClose} aria-label={t('close')}><Icon name="x" size={20} /></button></div>
       <div className="drawer-body">
@@ -395,8 +443,10 @@ function TrackModal({ onClose }: { onClose: () => void }) {
     try { setOrder(await api.track(code.trim(), email.trim())); setState('ok'); } catch { setState('none'); }
   };
   const steps = list<string[]>('st');
+  const dlg = useRef<HTMLDivElement>(null);
+  useDialogFocus(dlg);
   return (
-    <motion.div className="modal react" role="dialog" aria-modal="true" aria-label={t('track_title')} onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+    <motion.div ref={dlg} tabIndex={-1} className="modal react" role="dialog" aria-modal="true" aria-label={t('track_title')} onClick={e => { if (e.target === e.currentTarget) onClose(); }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div className="modal-card small-modal" initial={{ y: 24, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 16 }} transition={spring}>
         <button className="icon-btn modal-close" onClick={onClose} aria-label={t('close')}><Icon name="x" size={20} /></button>
