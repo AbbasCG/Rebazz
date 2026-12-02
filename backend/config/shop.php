@@ -24,6 +24,13 @@ return [
         'base_url' => 'https://developers.cjdropshipping.com/api2.0/v1',
     ],
 
+    // Geverifieerde beoordelingen: een uitnodiging per bestelling, `delay_days` na aflevering. Met moderation=on verschijnt een nieuwe beoordeling pas na goedkeuring.
+    'reviews' => [
+        'requests' => env('SHOP_REVIEW_REQUESTS', 'on') === 'on',
+        'delay_days' => (int) env('SHOP_REVIEW_DELAY_DAYS', 7),
+        'moderation' => env('SHOP_REVIEWS_MODERATION', 'off') === 'on',
+    ],
+
     // Kortingscodes (Stripe Promotion Codes). Zet op 'off' om het invoerveld in de kassa uit te schakelen.
     'allow_promotion_codes' => env('SHOP_ALLOW_PROMO', 'on') === 'on',
 

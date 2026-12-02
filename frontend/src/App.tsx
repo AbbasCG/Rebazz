@@ -23,6 +23,7 @@ const Checkout = lazy(() => import('./pages/Checkout'));
 const Thanks = lazy(() => import('./pages/Thanks'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
 const Collection = lazy(() => import('./pages/Collection'));
+const ReviewWrite = lazy(() => import('./pages/ReviewWrite'));
 const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const LegacyLegal = lazy(() => import('./pages/LegacyLegal'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
@@ -63,6 +64,7 @@ function ShopRoutes() {
           <Route path="/privacy-verzoek" element={<Page><PrivacyRequest mode="request" /></Page>} />
           <Route path="/privacy-verzoek/bevestigen" element={<Page><PrivacyRequest mode="confirm" /></Page>} />
           <Route path="/account" element={<Page><Account /></Page>} />
+          <Route path="/beoordelen" element={<Page><ReviewWrite /></Page>} />
           <Route path="/collectie" element={<Page><Collection /></Page>} />
           <Route path="/zo-werkt-het" element={<Page><HowItWorks /></Page>} />
           <Route path="/juridisch" element={<Page><LegacyLegal /></Page>} />

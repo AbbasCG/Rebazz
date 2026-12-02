@@ -12,6 +12,7 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProductExchangeController;
 use App\Http\Controllers\ReturnController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,10 @@ Route::post('/checkout', [ShopController::class, 'checkout'])->middleware('throt
 Route::get('/orders/confirm', [ShopController::class, 'confirm'])->middleware('throttle:30,1,confirm');
 Route::post('/orders/track', [ShopController::class, 'track'])->middleware('throttle:10,1,track');
 Route::post('/returns', [ReturnController::class, 'store'])->middleware('throttle:10,10,returns');
+// Geverifieerde beoordelingen: lezen is openbaar; schrijven kan alleen met de code uit de uitnodigingsmail.
+Route::get('/products/{product}/reviews', [ReviewController::class, 'index'])->middleware('throttle:120,1,reviews');
+Route::get('/reviews/order', [ReviewController::class, 'order'])->middleware('throttle:30,1,review-order');
+Route::post('/reviews', [ReviewController::class, 'store'])->middleware('throttle:10,10,review-store');
 Route::get('/returns/{return}/credit-note', [DocumentController::class, 'returnCreditNote'])->middleware(['signed', 'throttle:30,1,returncn'])->name('returns.credit-note');
 // AVG: privacyverzoek (inzage/wissen) met verificatie via een tijdelijke link per e-mail; afmelden voor de nieuwsbrief.
 Route::post('/privacy/request', [PrivacyController::class, 'request'])->middleware('throttle:10,60,privacy-request');
@@ -131,6 +136,8 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'abilities:admin', 'audit'])
     Route::middleware('staff:orders')->post('/ai/support-reply', [AiController::class, 'supportReply'])->middleware('throttle:20,1,ai-support');
     Route::middleware('staff:tax')->get('/tax', [AdminController::class, 'tax']);
     Route::middleware('staff:marketing')->group(function () {
+        Route::get('/reviews', [ReviewController::class, 'adminIndex']);
+        Route::patch('/reviews/{review}', [ReviewController::class, 'adminUpdate']);
         Route::get('/subscribers', [AdminController::class, 'subscribers']);
         Route::get('/analytics', [AnalyticsController::class, 'report']);
         Route::get('/newsletters', [NewsletterController::class, 'index']);

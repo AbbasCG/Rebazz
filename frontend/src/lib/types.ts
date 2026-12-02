@@ -245,3 +245,17 @@ export interface Order {
   cjOrders: string;
   cjError: string;
 }
+
+/** Geverifieerde beoordelingen (winkel en beheer). */
+export interface PublicReview { id: number; name: string; rating: number; title: string | null; body: string; date: string; verified: boolean }
+export interface ProductReviewList {
+  summary: { average: number; count: number; histogram: Record<1 | 2 | 3 | 4 | 5, number> };
+  reviews: PublicReview[];
+  hasMore: boolean;
+  moderated: boolean;
+}
+export interface ReviewItem { id: string; name: string; image: string | null }
+export interface AdminReview {
+  id: number; productId: string; product: string; orderNo: string | null; name: string; rating: number; title: string | null; body: string;
+  status: 'published' | 'pending' | 'hidden'; hiddenReason: string | null; date: string | null;
+}
