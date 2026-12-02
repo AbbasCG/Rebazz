@@ -266,7 +266,6 @@ section { scroll-margin-top: 90px; }
   .site-header .logo-mark { width: 26px; height: 26px; font-size: 15px; }
   .lang-select { max-width: 78px; padding: 0 4px; }
   .site-header .icon-btn { width: 36px; height: 36px; } /* zes knoppen pasten niet meer op 375 px na het account-icoon */
-  #adminLink { display: none; }
   .hero-card { padding: 8px; }
   .hero-card .meta { font-size: 12.5px; }
   .hero h1 { font-size: 36px; }
