@@ -101,6 +101,19 @@ HTML);
         $this->assertStringContainsString('<title>Privacyverklaring — Rebazz</title>', $this->get('/privacy')->getContent());
     }
 
+    public function test_category_pages_have_their_own_title_canonical_and_unknown_ones_are_404(): void
+    {
+        $category = Product::active()->value('category');
+        $slug = \Illuminate\Support\Str::slug($category);
+        $html = $this->get('/collectie/'.$slug)->assertOk()->getContent();
+        $this->assertStringContainsString('<title>'.$category.' — Rebazz</title>', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="https://rebazz.test/collectie/'.$slug.'" />', $html);
+        $this->assertStringContainsString('/product/', $html); // lijst met links voor zoekmachines
+
+        $res = $this->get('/collectie/bestaat-niet')->assertNotFound();
+        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow" />', $res->getContent());
+    }
+
     public function test_sitemap_lists_active_products_only(): void
     {
         $res = $this->get('/sitemap.xml')->assertOk();
@@ -110,7 +123,7 @@ HTML);
         foreach (['collectie', 'zo-werkt-het', 'over-ons', 'contact', 'faq', 'verzending', 'retourneren', 'herroeping', 'voorwaarden', 'privacy', 'cookies'] as $page) {
             $this->assertStringContainsString('<loc>https://rebazz.test/'.$page.'</loc>', $xml);
         }
-        $this->assertSame(Product::active()->count() + 12, substr_count($xml, '<url>'));
+        $this->assertSame(Product::active()->count() + 12 + Product::active()->distinct()->pluck('category')->map(fn ($c) => \Illuminate\Support\Str::slug($c))->unique()->count(), substr_count($xml, '<url>'));
         $draft = Product::where('status', '!=', 'active')->first();
         if ($draft) {
             $this->assertStringNotContainsString('/product/'.$draft->id, $xml);

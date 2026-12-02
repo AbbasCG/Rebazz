@@ -8,7 +8,7 @@ import { SHARE } from '../lib/env';
 import { getConsent, onOpenCookieSettings, openCookieSettings, setConsent } from '../lib/consent';
 import { CURRENCIES, useI18n } from '../lib/i18n';
 import { quote, zoneFor } from '../lib/quote';
-import { productPath } from '../lib/slug';
+import { categoryPath, productPath } from '../lib/slug';
 import { deliveryWindow, useShop } from '../lib/shop';
 import type { Product, TrackedOrder } from '../lib/types';
 import { useAuth } from '../lib/auth';
@@ -216,7 +216,7 @@ function Footer({ compact = false }: { compact?: boolean }) {
           </div>
           <div>
             <h4>{t('f_shop')}</h4>
-            <ul><li><Link to="/collectie">{t('f_all')}</Link></li>{cats.map(c => <li key={c}><Link to={'/collectie?cat=' + encodeURIComponent(c)}>{category(c)}</Link></li>)}<li><Link to="/over-ons">{t('f_about_us')}</Link></li></ul>
+            <ul><li><Link to="/collectie">{t('f_all')}</Link></li>{cats.map(c => <li key={c}><Link to={categoryPath(c)}>{category(c)}</Link></li>)}<li><Link to="/over-ons">{t('f_about_us')}</Link></li></ul>
           </div>
           <div>
             <h4>{t('f_service')}</h4>
