@@ -367,3 +367,56 @@ main:has(> .account-login-wrap) { display: flex; flex-direction: column; }
 .site-footer.compact { padding: 18px 0; margin-top: 0; font-size: 13px; }
 .footer-compact { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; color: var(--muted); }
 .footer-compact nav { display: flex; gap: 6px 20px; flex-wrap: wrap; }
+
+/* ---- Toegankelijkheid en rust: sla-link, tikdoelen, zoekbalk ---- */
+.skip-link { position: absolute; inset-inline-start: 12px; top: -64px; z-index: 200; padding: 10px 16px; border-radius: 10px; background: var(--solid); color: var(--on-solid); font-weight: 600; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+.nav-link-btn, .link-btn { background: none; border: 0; font: inherit; cursor: pointer; text-align: start; }
+.main-nav .nav-link-btn { padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.main-nav .nav-link-btn:hover { background: var(--surface-2); color: var(--ink); }
+.site-footer .link-btn { color: var(--ink-2); padding: 0; }
+.site-footer .link-btn:hover { color: var(--ink); text-decoration: underline; }
+.search-panel { position: sticky; top: 72px; z-index: 49; background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 0; box-shadow: var(--shadow); }
+.search-panel form { display: flex; align-items: center; gap: 10px; max-width: 720px; margin: 0 auto; }
+.search-panel .icon { flex: none; color: var(--muted); }
+.search-panel .input { flex: 1; }
+
+/* ---- Hero zonder producten: aanmelding in plaats van een lege vlakte ---- */
+.hero-panel { max-width: 460px; margin-inline: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 32px 30px; display: grid; gap: 10px; box-shadow: var(--shadow); }
+.hero-panel h2 { font-family: var(--serif); font-weight: 500; font-size: 28px; line-height: 1.2; }
+[dir="rtl"] .hero-panel h2 { font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', serif; font-weight: 600; }
+.hero-panel p { color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.nl-inline { display: grid; gap: 10px; margin-top: 8px; width: 100%; max-width: 440px; }
+.nl-inline .hint { color: var(--muted); font-size: 12.5px; }
+.nl-inline .hint a { color: inherit; }
+.empty-state .nl-inline { margin-inline: auto; justify-items: stretch; }
+.hero-visual:empty { min-height: 320px; }
+
+/* ---- Collectie: zoeken, sorteren, aantal ---- */
+.coll-tools { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.coll-tools .coll-search { margin: 0; flex: 1 1 260px; max-width: 420px; }
+.coll-sort { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.coll-count { margin-inline-start: auto; font-size: 14px; color: var(--muted); }
+
+/* ---- Herroepingsformulier: zichtbare labels ---- */
+.wd-form { display: grid; gap: 12px; max-width: 520px; margin-top: 16px; }
+.wd-form label { display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.wd-form label span { font-weight: 500; }
+
+/* ---- Tikdoelen op touch en kleine schermen ---- */
+@media (pointer: coarse) {
+  .qty button { width: 40px; height: 40px; }
+  .chip { min-height: 40px; }
+}
+@media (max-width: 860px) {
+  .site-footer li a, .site-footer .link-btn { display: inline-flex; align-items: center; min-height: 40px; }
+  .site-footer ul { gap: 2px; }
+  .search-panel { top: 72px; }
+}
+
+/* Smalle telefoons: het thema-icoon verhuist naar het menu, zodat zoeken, taal, account en winkelwagen passen */
+.nav-theme { display: none; }
+@media (max-width: 520px) {
+  .header-tools .theme-toggle { display: none; }
+  .main-nav .nav-theme { display: flex; align-items: center; gap: 8px; padding: 6px 4px; color: var(--ink-2); font-size: 15px; }
+}

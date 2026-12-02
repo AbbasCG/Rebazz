@@ -15,6 +15,13 @@ export default function ProductCard({ p }: { p: Product }) {
   const toast = useToast();
   const discount = p.compare && p.compare > p.price ? Math.round((1 - p.price / p.compare) * 100) : 0;
   const hasVariants = !!p.variants?.length;
+  /* Maximaal twee labels per kaart, op volgorde van belang: uitverkocht, korting, weinig voorraad, snelle levering. */
+  const all: { kind: 'soldout' | 'sale' | 'low' | 'fast'; text: string }[] = [];
+  if (p.inStock === false) all.push({ kind: 'soldout', text: t('sold_out') });
+  if (discount > 0) all.push({ kind: 'sale', text: '−' + discount + '%' });
+  if (p.inStock !== false && p.stockLeft) all.push({ kind: 'low', text: t('low_stock', { n: p.stockLeft }) });
+  if (p.inStock !== false && /EU|VS/.test(p.warehouse)) all.push({ kind: 'fast', text: t('fast') });
+  const badges = all.slice(0, 2);
   const prices = p.variants?.map(v => v.price) ?? [];
   const varied = hasVariants && Math.min(...prices) !== Math.max(...prices);
   return (
@@ -22,10 +29,7 @@ export default function ProductCard({ p }: { p: Product }) {
       whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 320, damping: 28 }}>
       <div className="media" onClick={() => openProduct(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') openProduct(p); }} aria-label={pName(p)}>
         <WishButton id={p.id} />
-        {discount > 0 && <span className="tag">−{discount}%</span>}
-        {/EU|VS/.test(p.warehouse) && p.inStock !== false && <span className="tag fast">{t('fast')}</span>}
-        {p.inStock === false && <span className="tag" style={{ background: 'var(--danger, #c0392b)', color: '#fff' }}>{t('sold_out')}</span>}
-        {p.stockLeft ? <span className="tag" style={{ top: 'auto', bottom: 10 }}>{t('low_stock', { n: p.stockLeft })}</span> : null}
+        {badges.map((b, i) => b.kind === 'soldout' ? <span key={b.kind} className="tag" style={{ background: 'var(--danger, #c0392b)', color: '#fff' }}>{b.text}</span> : <span key={b.kind} className={'tag' + (b.kind === 'fast' ? ' fast' : '')} style={b.kind === 'low' ? { top: 'auto', bottom: 10 } : i === 1 && b.kind === 'sale' ? { top: 42 } : undefined}>{b.text}</span>)}
         <ProductVisual p={p} />
       </div>
       <div className="body">
