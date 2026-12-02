@@ -106,6 +106,7 @@ export const api = {
   },
   withdrawal: (body: { name: string; email: string; order_no: string; items: string; message: string }) => request<{ ok: boolean }>('POST', '/withdrawal', body),
   newsletter: (email: string, lang: string) => request<{ ok: boolean }>('POST', '/newsletter', { email, lang }),
+  stockAlert: (productId: string, variantId: number | null, email: string, lang: string) => request<{ ok: boolean }>('POST', '/stock-alerts', { product_id: productId, variant_id: variantId, email, lang }),
 
   admin: {
     login: (password: string, email = '', code = '') => request<{ token: string }>('POST', '/admin/login', { password, ...(email ? { email } : {}), ...(code ? { code } : {}) }),
